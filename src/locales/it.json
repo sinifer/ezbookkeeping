@@ -1,7 +1,7 @@
 {
     "global": {
         "app": {
-            "title": "ezBookkeeping"
+            "title": "记账本"
         }
     },
     "language": {
@@ -181,23 +181,23 @@
             "ruleCount": "{count} rules",
             "accountActivationAndResendValidationEmailTip": "Abbiamo inviato un link per l'attivazione del tuo account all'indirizzo {email}. Se non hai ricevuto la mail, inserisci nuovamente la password e premi il bottone per ritentare l'invio.",
             "resendValidationEmailTip": "Se non hai ricevuto la mail, inserisci nuovamente la password e premi il bottone per ritentare l'invio all'indirizzo: {email}",
-            "oauth2bindTip": "You're signing in to the {userName} user using {providerName}. Please enter your ezBookkeeping password to verify."
+            "oauth2bindTip": "You're signing in to the {userName} user using {providerName}. Please enter your 记账本 password to verify."
         }
     },
     "dataExport": {
-        "defaultExportFilename": "ezBookkeeping_export_data",
-        "exportFilename": "ezBookkeeping_{nickname}_export_data",
-        "defaultExportStatisticsFileName": "ezBookkeeping_statistics_data",
-        "exportStatisticsFileName": "ezBookkeeping_{nickname}_statistics_data",
-        "defaultExportReconciliationStatementsFileName": "ezBookkeeping_reconciliation_statements",
-        "exportReconciliationStatementsFileName": "ezBookkeeping_{nickname}_reconciliation_statements",
-        "defaultInsightsExplorerQueryFileName": "ezBookkeeping_insights_explorer_query",
-        "insightsExplorerQueryFileName": "ezBookkeeping_{nickname}_insights_explorer_query",
-        "defaultImportDataMappingFileName": "ezBookkeeping_import_data_mapping",
-        "defaultImportHandlingScript": "ezBookkeeping_handling_script",
-        "defaultImportReplaceRuleFileName": "ezBookkeeping_import_replace_rule",
-        "defaultImportCheckResultFileName": "ezBookkeeping_import_check_result",
-        "defaultOverviewLayoutFileName": "ezBookkeeping_overview_layout"
+        "defaultExportFilename": "记账本_export_data",
+        "exportFilename": "记账本_{nickname}_export_data",
+        "defaultExportStatisticsFileName": "记账本_statistics_data",
+        "exportStatisticsFileName": "记账本_{nickname}_statistics_data",
+        "defaultExportReconciliationStatementsFileName": "记账本_reconciliation_statements",
+        "exportReconciliationStatementsFileName": "记账本_{nickname}_reconciliation_statements",
+        "defaultInsightsExplorerQueryFileName": "记账本_insights_explorer_query",
+        "insightsExplorerQueryFileName": "记账本_{nickname}_insights_explorer_query",
+        "defaultImportDataMappingFileName": "记账本_import_data_mapping",
+        "defaultImportHandlingScript": "记账本_handling_script",
+        "defaultImportReplaceRuleFileName": "记账本_import_replace_rule",
+        "defaultImportCheckResultFileName": "记账本_import_check_result",
+        "defaultOverviewLayoutFileName": "记账本_overview_layout"
     },
     "calendar": {
         "Gregorian": "Gregorian",
@@ -1823,8 +1823,8 @@
     "Date is too early": "Data troppo anticipata",
     "User Canceled": "User Canceled",
     "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
-    "Welcome to ezBookkeeping": "Benvenuto in ezBookkeeping",
-    "Please log in with your ezBookkeeping account": "Accedi con il tuo account ezBookkeeping",
+    "Welcome to ezBookkeeping": "Benvenuto in 记账本",
+    "Please log in with your ezBookkeeping account": "Accedi con il tuo account 记账本",
     "Unlock Application": "Sblocca applicazione",
     "Please enter your PIN code or use WebAuthn to unlock application": "Inserisci il tuo codice PIN o usa WebAuthn per sbloccare l'applicazione",
     "Please enter your PIN code to unlock application": "Inserisci il tuo codice PIN per sbloccare l'applicazione",
@@ -2285,13 +2285,13 @@
     "Filter Description": "Filtra descrizione",
     "How to import this file?": "How to import this file?",
     "How to export this file?": "Come esportare questo file?",
-    "ezBookkeeping File Format": "ezBookkeeping File Format",
+    "ezBookkeeping File Format": "记账本 File Format",
     "Custom File Format": "Custom File Format",
     "General Data Exchange Format": "General Data Exchange Format",
     "General Bank Statement Format": "General Bank Statement Format",
     "Other Bank/Payment App Statement File": "Other Bank/Payment App Statement File",
     "Other Finance App File Format": "Other Finance App File Format",
-    "ezbookkeeping Data Export File": "File esportazione dati ezBookkeeping",
+    "ezbookkeeping Data Export File": "File esportazione dati 记账本",
     "Excel Workbook File": "Excel Workbook File",
     "Excel Workbook File (.xlsx)": "Excel Workbook File (.xlsx)",
     "Excel 97-2003 Workbook File (.xls)": "Excel 97-2003 Workbook File (.xls)",

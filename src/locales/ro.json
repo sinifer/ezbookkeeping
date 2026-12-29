@@ -1,7 +1,7 @@
 {
     "global": {
         "app": {
-            "title": "ezBookkeeping"
+            "title": "记账本"
         }
     },
     "language": {
@@ -181,23 +181,23 @@
             "ruleCount": "{count} rules",
             "accountActivationAndResendValidationEmailTip": "Linkul de activare a contului a fost trimis la adresa ta de email: {email}. Dacă nu primești mesajul, te rugăm să introduci din nou parola și să faci clic pe butonul de mai jos pentru a retrimite emailul de validare.",
             "resendValidationEmailTip": "Dacă nu primești mesajul, te rugăm să introduci din nou parola și să faci clic pe butonul de mai jos pentru a retrimite emailul de validare la: {email}",
-            "oauth2bindTip": "Te autentifici în contul de utilizator {userName} folosind {providerName}. Te rugăm să introduci parola ezBookkeeping pentru verificare."
+            "oauth2bindTip": "Te autentifici în contul de utilizator {userName} folosind {providerName}. Te rugăm să introduci parola 记账本 pentru verificare."
         }
     },
     "dataExport": {
-        "defaultExportFilename": "ezBookkeeping_export_date",
-        "exportFilename": "ezBookkeeping_{nickname}_export_date",
-        "defaultExportStatisticsFileName": "ezBookkeeping_date_statistici",
-        "exportStatisticsFileName": "ezBookkeeping_{nickname}_date_statistici",
-        "defaultExportReconciliationStatementsFileName": "ezBookkeeping_situatii_reconciliere",
-        "exportReconciliationStatementsFileName": "ezBookkeeping_{nickname}_situatii_reconciliere",
-        "defaultInsightsExplorerQueryFileName": "ezBookkeeping_insights_explorer_query",
-        "insightsExplorerQueryFileName": "ezBookkeeping_{nickname}_insights_explorer_query",
-        "defaultImportDataMappingFileName": "ezBookkeeping_asociere_date_import",
-        "defaultImportHandlingScript": "ezBookkeeping_script_procesare",
-        "defaultImportReplaceRuleFileName": "ezBookkeeping_regula_inlocuire_import",
-        "defaultImportCheckResultFileName": "ezBookkeeping_rezultat_verificare_import",
-        "defaultOverviewLayoutFileName": "ezBookkeeping_overview_layout"
+        "defaultExportFilename": "记账本_export_date",
+        "exportFilename": "记账本_{nickname}_export_date",
+        "defaultExportStatisticsFileName": "记账本_date_statistici",
+        "exportStatisticsFileName": "记账本_{nickname}_date_statistici",
+        "defaultExportReconciliationStatementsFileName": "记账本_situatii_reconciliere",
+        "exportReconciliationStatementsFileName": "记账本_{nickname}_situatii_reconciliere",
+        "defaultInsightsExplorerQueryFileName": "记账本_insights_explorer_query",
+        "insightsExplorerQueryFileName": "记账本_{nickname}_insights_explorer_query",
+        "defaultImportDataMappingFileName": "记账本_asociere_date_import",
+        "defaultImportHandlingScript": "记账本_script_procesare",
+        "defaultImportReplaceRuleFileName": "记账本_regula_inlocuire_import",
+        "defaultImportCheckResultFileName": "记账本_rezultat_verificare_import",
+        "defaultOverviewLayoutFileName": "记账本_overview_layout"
     },
     "calendar": {
         "Gregorian": "Gregorian",
@@ -407,7 +407,7 @@
         "City of Buenos Aires": "Buenos Aires",
         "Montevideo": "Montevideo",
         "Punta Arenas": "Punta Arenas",
-        "Saint Pierre and Miquelon": "Saint-Pierre\u00A0și Miquelon",
+        "Saint Pierre and Miquelon": "Saint-Pierre și Miquelon",
         "Salvador": "Salvador",
         "Coordinated Universal Time-02": "Ora universală-02",
         "Greenland": "Groenlanda",
@@ -1823,8 +1823,8 @@
     "Date is too early": "Data este prea timpurie",
     "User Canceled": "Anulat de utilizator",
     "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
-    "Welcome to ezBookkeeping": "Bun venit la ezBookkeeping",
-    "Please log in with your ezBookkeeping account": "Te rugăm să te autentifici cu contul ezBookkeeping",
+    "Welcome to ezBookkeeping": "Bun venit la 记账本",
+    "Please log in with your ezBookkeeping account": "Te rugăm să te autentifici cu contul 记账本",
     "Unlock Application": "Deblochează aplicația",
     "Please enter your PIN code or use WebAuthn to unlock application": "Te rugăm să introduci codul PIN sau să folosești WebAuthn pentru a debloca aplicația",
     "Please enter your PIN code to unlock application": "Te rugăm să introduci codul PIN pentru a debloca aplicația",
@@ -2285,13 +2285,13 @@
     "Filter Description": "Filtrează după descriere",
     "How to import this file?": "Cum se importă acest fișier?",
     "How to export this file?": "Cum se exportă acest fișier?",
-    "ezBookkeeping File Format": "Format fișier ezBookkeeping",
+    "ezBookkeeping File Format": "Format fișier 记账本",
     "Custom File Format": "Format fișier personalizat",
     "General Data Exchange Format": "Format general de schimb de date",
     "General Bank Statement Format": "Format general pentru extras de cont",
     "Other Bank/Payment App Statement File": "Alt fișier extras bancă/aplicație de plată",
     "Other Finance App File Format": "Format fișier altă aplicație financiară",
-    "ezbookkeeping Data Export File": "Fișier export date ezBookkeeping",
+    "ezbookkeeping Data Export File": "Fișier export date 记账本",
     "Excel Workbook File": "Fișier registru Excel",
     "Excel Workbook File (.xlsx)": "Fișier registru Excel (.xlsx)",
     "Excel 97-2003 Workbook File (.xls)": "Fișier registru Excel 97-2003 (.xls)",

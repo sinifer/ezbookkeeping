@@ -29,3 +29,9 @@
   - `conf/ezbookkeeping.ini`：`[user] enable_register = false`（关闭新账号注册，前端 `server_settings.js` `_[r]=0` 隐藏注册入口，`/api/register.json` 返回 api not found）；`[security] secret_key` 设为 64 位随机值；`domain = jz.imsg.nl`、`root_url = https://jz.imsg.nl/`。
   - 访问域名 `jz.imsg.nl`：宝塔站点 + `extension/jz.imsg.nl/proxy.conf` 反代 127.0.0.1:8080（顶部含静态资源正则反代，避免被宝塔 vhost 自带 js/css/图片正则拦截 404 白屏）；SSL 由用户在宝塔面板手动部署并开启强制 HTTPS。
   - certbot 证书与自动续签已全部撤除（`certbot.timer` disabled），备份在 `/root/backup/ssl-removal-20261229/`。
+
+## 2026-12-29 · 迭代 3：品牌文字替换为「记账本」
+
+- 将用户可见的 “ezBookkeeping” 品牌文字替换为「记账本」：前端 `src/locales/*.json`（仅改 value，key 不变）、`src/index.html`/`desktop.html`/`mobile.html`（title、apple-mobile-web-app-title、description、noscript）、`vite.config.ts` PWA manifest（name/short_name/description）、桌面/移动登录与解锁等页面页脚（Powered by 记账本）、AboutDialog/AboutPage 文案；后端 `pkg/locales/*.go` 的 `AppName` 改为「记账本」（邮件/2FA 发行方显示）。
+- 保留未改：locale key 名、日志前缀、导入格式内部字段、沙箱消息签名、组件 name、`pkg/core/application.go` 的 `ApplicationName`（HTTP 头/MCP 等技术标识），以及图形 Logo/favicon 图片文件。
+- 构建部署：前端 `NODE_OPTIONS=--max-old-space-size=4096 bash deploy/ezbk-deploy.sh frontend`（3 核 4G 机器上约 13 分钟，默认堆会 OOM），后端 `deploy/ezbk-backend-quick.sh`；线上验证 `<title>`=记账本、manifest name/short_name=记账本、欢迎语“欢迎使用 记账本”。

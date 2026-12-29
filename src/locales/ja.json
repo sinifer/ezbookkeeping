@@ -1,7 +1,7 @@
 {
     "global": {
         "app": {
-            "title": "ezBookkeeping"
+            "title": "记账本"
         }
     },
     "language": {
@@ -181,23 +181,23 @@
             "ruleCount": "{count} rules",
             "accountActivationAndResendValidationEmailTip": "アカウントの有効化リンクがメールアドレスに送信されました:{email}、メールが届かない場合はパスワードをもう一度入力して下のボタンをクリックして認証メールを再送信してください。",
             "resendValidationEmailTip": "メールが届かない場合は、パスワードをもう一度入力の上、以下のボタンをクリックして検証メールを再送信してください: {email}",
-            "oauth2bindTip": "{providerName} を使用して {userName} ユーザーにサインインしています。確認のため ezBookkeeping のパスワードを入力してください。"
+            "oauth2bindTip": "{providerName} を使用して {userName} ユーザーにサインインしています。確認のため 记账本 のパスワードを入力してください。"
         }
     },
     "dataExport": {
-        "defaultExportFilename": "ezBookkeeping_エクスポートデータ",
-        "exportFilename": "ezBookkeeping_{nickname}_エクスポートデータ",
-        "defaultExportStatisticsFileName": "ezBookkeeping_統計データ",
-        "exportStatisticsFileName": "ezBookkeeping_{nickname}_統計データ",
-        "defaultExportReconciliationStatementsFileName": "ezBookkeeping_照合明細",
-        "exportReconciliationStatementsFileName": "ezBookkeeping_{nickname}_照合明細",
-        "defaultInsightsExplorerQueryFileName": "ezBookkeeping_インサイト探索クエリ",
-        "insightsExplorerQueryFileName": "ezBookkeeping_{nickname}_インサイト探索クエリ",
-        "defaultImportDataMappingFileName": "ezBookkeeping_インポートデータマッピング",
-        "defaultImportHandlingScript": "ezBookkeeping_インポート処理スクリプト",
-        "defaultImportReplaceRuleFileName": "ezBookkeeping_インポート置換ルール",
-        "defaultImportCheckResultFileName": "ezBookkeeping_インポートチェック結果",
-        "defaultOverviewLayoutFileName": "ezBookkeeping_overview_layout"
+        "defaultExportFilename": "记账本_エクスポートデータ",
+        "exportFilename": "记账本_{nickname}_エクスポートデータ",
+        "defaultExportStatisticsFileName": "记账本_統計データ",
+        "exportStatisticsFileName": "记账本_{nickname}_統計データ",
+        "defaultExportReconciliationStatementsFileName": "记账本_照合明細",
+        "exportReconciliationStatementsFileName": "记账本_{nickname}_照合明細",
+        "defaultInsightsExplorerQueryFileName": "记账本_インサイト探索クエリ",
+        "insightsExplorerQueryFileName": "记账本_{nickname}_インサイト探索クエリ",
+        "defaultImportDataMappingFileName": "记账本_インポートデータマッピング",
+        "defaultImportHandlingScript": "记账本_インポート処理スクリプト",
+        "defaultImportReplaceRuleFileName": "记账本_インポート置換ルール",
+        "defaultImportCheckResultFileName": "记账本_インポートチェック結果",
+        "defaultOverviewLayoutFileName": "记账本_overview_layout"
     },
     "calendar": {
         "Gregorian": "グレゴリオ暦",
@@ -1823,8 +1823,8 @@
     "Date is too early": "日付が早すぎます",
     "User Canceled": "ユーザーがキャンセルしました",
     "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
-    "Welcome to ezBookkeeping": "ezBookkeepingへようこそ",
-    "Please log in with your ezBookkeeping account": "ezBookkeepingアカウントにログインしてください",
+    "Welcome to ezBookkeeping": "记账本へようこそ",
+    "Please log in with your ezBookkeeping account": "记账本アカウントにログインしてください",
     "Unlock Application": "アプリのロックを解除",
     "Please enter your PIN code or use WebAuthn to unlock application": "PINコードを入力するか、WebAuthnを使用してアプリのロックを解除してください",
     "Please enter your PIN code to unlock application": "アプリのロックを解除するにはPINコードを入力してください",
@@ -2285,7 +2285,7 @@
     "Filter Description": "説明で絞り込み",
     "How to import this file?": "このファイルのインポート方法は？",
     "How to export this file?": "このファイルをエクスポートする方法",
-    "ezBookkeeping File Format": "ezBookkeeping ファイル形式",
+    "ezBookkeeping File Format": "记账本 ファイル形式",
     "Custom File Format": "カスタムファイル形式",
     "General Data Exchange Format": "汎用データ交換フォーマット",
     "General Bank Statement Format": "汎用銀行明細フォーマット",
