@@ -18,7 +18,7 @@ CGO_ENABLED=1 go build -trimpath \
 
 if [ -f "$RUN/ezbookkeeping" ]; then cp -a "$RUN/ezbookkeeping" "$RUN/ezbookkeeping.prev"; fi
 install -m 755 ezbookkeeping-dev "$RUN/ezbookkeeping"
-chown www:www "$RUN/ezbookkeeping"
+chown ezbk:ezbk "$RUN/ezbookkeeping"
 systemctl restart "$SERVICE"
 sleep 1
 

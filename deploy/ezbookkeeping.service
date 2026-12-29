@@ -4,8 +4,8 @@ After=network.target
 
 [Service]
 Type=simple
-User=www
-Group=www
+User=ezbk
+Group=ezbk
 WorkingDirectory=/www/wwwroot/ezbookkeeping
 ExecStart=/www/wwwroot/ezbookkeeping/ezbookkeeping server run
 Restart=always

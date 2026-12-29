@@ -19,7 +19,7 @@ deploy_frontend() {
   echo "[ezbk] syncing dist -> $RUN/public (rsync --delete) and templates"
   rsync -a --delete "$SRC/dist/" "$RUN/public/"
   rsync -a "$SRC/templates/" "$RUN/templates/"
-  chown -R www:www "$RUN/public" "$RUN/templates"
+  chown -R ezbk:ezbk "$RUN/public" "$RUN/templates"
   echo "[ezbk] frontend deployed (刷新浏览器即可看到新版本；如启用了 PWA/service worker 请强制刷新)"
 }
 
