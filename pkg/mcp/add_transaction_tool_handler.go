@@ -252,7 +252,7 @@ func (h *mcpAddTransactionToolHandler) Handle(c *core.WebContext, callToolReq *M
 
 			sourceAccount.Balance = newBalance
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_INCOME {
-			newBalance, err := h.getAccountBalanceAfterUpdate(sourceAccount.Balance, transaction.Amount)
+			newBalance, err := h.getAccountBalanceAfterUpdate(sourceAccount.Balance, transaction.GetBalanceAmount())
 
 			if err != nil {
 				return nil, nil, err

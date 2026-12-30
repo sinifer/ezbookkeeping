@@ -655,6 +655,15 @@ func (t *Transaction) IsEditable(currentUser *User, clientTimezone *time.Locatio
 	return true
 }
 
+// GetBalanceAmount returns the amount affecting account balance (income uses net amount after fee)
+func (t *Transaction) GetBalanceAmount() int64 {
+	if t.Type == TRANSACTION_DB_TYPE_INCOME {
+		return t.Amount - t.FeeAmount
+	}
+
+	return t.Amount
+}
+
 // ToTransactionInfoResponse returns a view-object according to database model
 func (t *Transaction) ToTransactionInfoResponse(tagIds []int64, editable bool) *TransactionInfoResponse {
 	transactionType, err := t.Type.ToTransactionType()

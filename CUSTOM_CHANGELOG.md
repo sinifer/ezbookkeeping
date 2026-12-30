@@ -75,3 +75,12 @@
   - `src/views/base/accounts/ReconciliationStatementPageBase.ts` 新增 `getDisplayFeeAmount` / `getDisplayNetAmount`（仅收入交易显示，非收入显示 `-`；按币种/隐藏金额/默认币种格式化），并在 `getExportedData` 的 CSV/TSV/SSV 导出表头与数据行中在「金额」后加入「手续费」「实收金额」两列。
   - 桌面端 `src/views/desktop/accounts/list/dialogs/ReconciliationStatementDialog.vue` 表格 headers 与 cell template 新增 `feeAmount`（手续费）和 `netAmount`（实收金额，收入高亮）两列；移动端 `src/views/mobile/accounts/ReconciliationStatementPage.vue` 交易行内新增手续费/实收金额显示。对账单接口原已返回 feeAmount/netAmount，无需改后端。
   - `vue-tsc --noEmit` 通过；在 .56 构建并部署到 .20。
+
+
+## 2026-12-31 · 迭代 9：账户余额按实收金额（收入 − 手续费）计算
+
+- **fix(balance)**：用户要求加入手续费/实收金额两栏后，账户余额运算逻辑同步修改：
+  - `pkg/models/transaction.go` 新增 `Transaction.GetBalanceAmount()`：收入类型返回 `Amount - FeeAmount`（实收金额），其它类型仍返回 `Amount`。
+  - `pkg/services/transactions.go` 所有影响账户余额的计算统一改用 `GetBalanceAmount()`：对账单/余额趋势的累计余额与总收入（`GetAllTransactionsInOneAccountWithAccountBalanceByMaxTime`、`GetAllAccountsDailyOpeningAndClosingBalance`）、新增交易 `doCreateTransaction`、修改交易 `ModifyTransaction`（含收入↔支出/转账类型切换、跨账户移动、手续费变化）、删除交易 `DeleteTransaction`；收入交易现在按实收金额入账，`账户余额 = 原余额 + (收入金额 - 手续费)`。
+  - `pkg/cli/user_data.go` 校验账户余额、`pkg/mcp/add_transaction_tool_handler.go` 预览余额同步改用 `GetBalanceAmount()`。
+  - 部署后在 `.20` 备份 SQLite 并执行一次性余额校正 SQL：对每个账户扣减未删除收入交易的 `fee_amount` 合计（历史余额此前按毛收入入账）；校正后账户余额与对账单期末余额一致。测试新增/修改/删除带手续费交易余额变化正确。

@@ -145,7 +145,7 @@ func (s *TransactionService) GetAllTransactionsInOneAccountWithAccountBalanceByM
 		if transaction.Type == models.TRANSACTION_DB_TYPE_MODIFY_BALANCE {
 			accumulatedBalance.Add(accumulatedBalance, big.NewInt(transaction.RelatedAccountAmount))
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_INCOME {
-			accumulatedBalance.Add(accumulatedBalance, big.NewInt(transaction.Amount))
+			accumulatedBalance.Add(accumulatedBalance, big.NewInt(transaction.GetBalanceAmount()))
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_EXPENSE {
 			accumulatedBalance.Sub(accumulatedBalance, big.NewInt(transaction.Amount))
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT {
@@ -170,7 +170,7 @@ func (s *TransactionService) GetAllTransactionsInOneAccountWithAccountBalanceByM
 				totalOutflows.Sub(totalOutflows, big.NewInt(transaction.RelatedAccountAmount))
 			}
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_INCOME {
-			totalInflows.Add(totalInflows, big.NewInt(transaction.Amount))
+			totalInflows.Add(totalInflows, big.NewInt(transaction.GetBalanceAmount()))
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_EXPENSE {
 			totalOutflows.Add(totalOutflows, big.NewInt(transaction.Amount))
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT {
@@ -240,7 +240,7 @@ func (s *TransactionService) GetAllAccountsDailyOpeningAndClosingBalance(c core.
 		if transaction.Type == models.TRANSACTION_DB_TYPE_MODIFY_BALANCE {
 			accumulatedBalance.Add(accumulatedBalance, big.NewInt(transaction.RelatedAccountAmount))
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_INCOME {
-			accumulatedBalance.Add(accumulatedBalance, big.NewInt(transaction.Amount))
+			accumulatedBalance.Add(accumulatedBalance, big.NewInt(transaction.GetBalanceAmount()))
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_EXPENSE {
 			accumulatedBalance.Sub(accumulatedBalance, big.NewInt(transaction.Amount))
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT {
@@ -1264,7 +1264,7 @@ func (s *TransactionService) ModifyTransaction(c core.Context, transaction *mode
 				}
 			}
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_INCOME {
-			var oldAccountOldAmount = oldTransaction.Amount
+			var oldAccountOldAmount = oldTransaction.GetBalanceAmount()
 			var oldAccountNewAmount int64 = 0
 			var newAccountNewAmount int64 = 0
 
@@ -1273,9 +1273,9 @@ func (s *TransactionService) ModifyTransaction(c core.Context, transaction *mode
 			}
 
 			if transaction.AccountId == oldTransaction.AccountId {
-				oldAccountNewAmount = transaction.Amount
+				oldAccountNewAmount = transaction.GetBalanceAmount()
 			} else if transaction.AccountId != oldTransaction.AccountId {
-				newAccountNewAmount = transaction.Amount
+				newAccountNewAmount = transaction.GetBalanceAmount()
 			}
 
 			if oldAccountNewAmount != oldAccountOldAmount {
@@ -1322,7 +1322,7 @@ func (s *TransactionService) ModifyTransaction(c core.Context, transaction *mode
 			var newAccountNewAmount int64 = 0
 
 			if oldTransaction.Type == models.TRANSACTION_DB_TYPE_INCOME {
-				oldAccountOldAmount = -oldTransaction.Amount
+				oldAccountOldAmount = -oldTransaction.GetBalanceAmount()
 			}
 
 			if transaction.AccountId == oldTransaction.AccountId {
@@ -1375,7 +1375,7 @@ func (s *TransactionService) ModifyTransaction(c core.Context, transaction *mode
 			var newSourceAccountNewAmount int64 = 0
 
 			if oldTransaction.Type == models.TRANSACTION_DB_TYPE_INCOME {
-				oldSourceAccountOldAmount = -oldTransaction.Amount
+				oldSourceAccountOldAmount = -oldTransaction.GetBalanceAmount()
 			}
 
 			if transaction.AccountId == oldTransaction.AccountId {
@@ -1996,7 +1996,7 @@ func (s *TransactionService) DeleteTransaction(c core.Context, uid int64, transa
 		} else if oldTransaction.Type == models.TRANSACTION_DB_TYPE_INCOME {
 			if oldTransaction.Amount != 0 {
 				sourceAccount.UpdatedUnixTime = time.Now().Unix()
-				updatedRows, err := s.updateAccountBalance(sess, sourceAccount, -oldTransaction.Amount)
+				updatedRows, err := s.updateAccountBalance(sess, sourceAccount, -oldTransaction.GetBalanceAmount())
 
 				if err != nil {
 					return err
@@ -2851,9 +2851,11 @@ func (s *TransactionService) doCreateTransaction(c core.Context, database datast
 			}
 		}
 	} else if transaction.Type == models.TRANSACTION_DB_TYPE_INCOME {
-		if transaction.Amount != 0 {
+		balanceAmount := transaction.GetBalanceAmount()
+
+		if balanceAmount != 0 {
 			sourceAccount.UpdatedUnixTime = time.Now().Unix()
-			updatedRows, err := s.updateAccountBalance(sess, sourceAccount, transaction.Amount)
+			updatedRows, err := s.updateAccountBalance(sess, sourceAccount, balanceAmount)
 
 			if err != nil {
 				log.Errorf(c, "[transactions.doCreateTransaction] failed to update account balance, because %s", err.Error())

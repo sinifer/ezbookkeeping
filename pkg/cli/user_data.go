@@ -733,7 +733,7 @@ func (l *UserDataCli) CheckTransactionAndAccount(c *core.CliContext, username st
 		if transaction.Type == models.TRANSACTION_DB_TYPE_MODIFY_BALANCE {
 			balance = balance + transaction.RelatedAccountAmount
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_INCOME {
-			balance = balance + transaction.Amount
+			balance = balance + transaction.GetBalanceAmount()
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_EXPENSE {
 			balance = balance - transaction.Amount
 		} else if transaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT {
