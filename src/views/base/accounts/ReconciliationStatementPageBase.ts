@@ -283,6 +283,25 @@ export function useReconciliationStatementPageBase() {
         return formatAmount(parseBigDecimal(transaction.destinationAmount), transaction.hideAmount, transaction.destinationAccount?.currency ?? defaultCurrency.value, inDefaultCurrency);
     }
 
+    function getDisplayFeeAmount(transaction: TransactionReconciliationStatementResponseItemWithInfo, inDefaultCurrency?: boolean): string {
+        if (transaction.type !== TransactionType.Income) {
+            return '-';
+        }
+
+        const currency = transaction.sourceAccount?.currency ?? currentAccountCurrency.value;
+        return formatAmount(parseBigDecimal(transaction.feeAmount || 0), transaction.hideAmount, currency, inDefaultCurrency);
+    }
+
+    function getDisplayNetAmount(transaction: TransactionReconciliationStatementResponseItemWithInfo, inDefaultCurrency?: boolean): string {
+        if (transaction.type !== TransactionType.Income) {
+            return '-';
+        }
+
+        const currency = transaction.sourceAccount?.currency ?? currentAccountCurrency.value;
+        const netAmount = transaction.netAmount ?? (transaction.sourceAmount - (transaction.feeAmount || 0));
+        return formatAmount(parseBigDecimal(netAmount), transaction.hideAmount, currency, inDefaultCurrency);
+    }
+
     function getDisplayAccountBalance(transaction: TransactionReconciliationStatementResponseItemWithInfo, inDefaultCurrency?: boolean): string {
         let currency = defaultCurrency.value;
         let isLiabilityAccount = false;
@@ -320,6 +339,8 @@ export function useReconciliationStatementPageBase() {
             tt('Type'),
             tt('Category'),
             tt('Amount'),
+            tt('Fee'),
+            tt('Net Amount'),
             tt('Account'),
             tt(accountBalanceName),
             tt('Description')
@@ -351,6 +372,16 @@ export function useReconciliationStatementPageBase() {
                 displayAccountBalance = formatAmountToWesternArabicNumeralsWithoutDigitGrouping(parseBigDecimal(transaction.accountClosingBalance), currentAccountCurrency.value);
             }
 
+            let displayFeeAmount = '';
+            let displayNetAmount = '';
+
+            if (transaction.type === TransactionType.Income) {
+                const currency = transaction.sourceAccount?.currency ?? currentAccountCurrency.value;
+                const netAmount = transaction.netAmount ?? (transaction.sourceAmount - (transaction.feeAmount || 0));
+                displayFeeAmount = formatAmountToWesternArabicNumeralsWithoutDigitGrouping(parseBigDecimal(transaction.feeAmount || 0), currency);
+                displayNetAmount = formatAmountToWesternArabicNumeralsWithoutDigitGrouping(parseBigDecimal(netAmount), currency);
+            }
+
             const description = replaceAll(transaction.comment || '', separator, ' ');
 
             return [
@@ -358,6 +389,8 @@ export function useReconciliationStatementPageBase() {
                 type,
                 categoryName,
                 displayAmount,
+                displayFeeAmount,
+                displayNetAmount,
                 displayAccountName,
                 displayAccountBalance,
                 description
@@ -416,6 +449,8 @@ export function useReconciliationStatementPageBase() {
         getDisplayTimeInDefaultTimezone,
         getDisplaySourceAmount,
         getDisplayDestinationAmount,
+        getDisplayFeeAmount,
+        getDisplayNetAmount,
         getDisplayAccountBalance,
         getExportedData
     };

@@ -222,6 +222,10 @@
                                     <div class="transaction-description" v-if="item.transaction.comment">
                                         <span>{{ item.transaction.comment }}</span>
                                     </div>
+                                    <div class="transaction-fee-net text-body-small" v-if="item.transaction.type === TransactionType.Income">
+                                        <span>{{ tt('Fee') }}: {{ getDisplayFeeAmount(item.transaction) }}</span>
+                                        <span class="margin-inline-start-half">{{ tt('Net Amount') }}: {{ getDisplayNetAmount(item.transaction) }}</span>
+                                    </div>
                                 </div>
                                 <div class="item-footer">
                                     <div class="transaction-footer display-flex justify-content-space-between">
@@ -453,6 +457,8 @@ const {
     getDisplayTimezone,
     getDisplaySourceAmount,
     getDisplayDestinationAmount,
+    getDisplayFeeAmount,
+    getDisplayNetAmount,
     getDisplayAccountBalance
 } = useReconciliationStatementPageBase();
 

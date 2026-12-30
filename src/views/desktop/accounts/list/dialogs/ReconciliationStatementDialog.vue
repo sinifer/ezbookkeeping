@@ -220,6 +220,12 @@
                             <span v-if="item.type === TransactionType.Transfer && item.sourceAccount?.id !== item.destinationAccount?.id && item.sourceAccount?.currency !== item.destinationAccount?.currency && item.sourceAmount !== item.destinationAmount">{{ getDisplayDestinationAmount(item, true) }}</span>
                         </v-tooltip>
                     </template>
+                    <template #item.feeAmount="{ item }">
+                        <span :class="{ 'text-medium-emphasis': item.type !== TransactionType.Income }">{{ getDisplayFeeAmount(item) }}</span>
+                    </template>
+                    <template #item.netAmount="{ item }">
+                        <span :class="{ 'text-medium-emphasis': item.type !== TransactionType.Income, 'text-income': item.type === TransactionType.Income }">{{ getDisplayNetAmount(item) }}</span>
+                    </template>
                     <template #item.sourceAccountName="{ item }">
                         <div class="d-flex align-center">
                             <span v-if="item.sourceAccount">{{ item.sourceAccount?.name }}</span>
@@ -433,6 +439,8 @@ const {
     getDisplayTimeInDefaultTimezone,
     getDisplaySourceAmount,
     getDisplayDestinationAmount,
+    getDisplayFeeAmount,
+    getDisplayNetAmount,
     getDisplayAccountBalance,
     getExportedData
 } = useReconciliationStatementPageBase();
@@ -500,6 +508,8 @@ const dataTableHeaders = computed<object[]>(() => {
     headers.push({ key: 'type', value: 'type', title: tt('Type'), sortable: true, nowrap: true });
     headers.push({ key: 'categoryName', value: 'categoryName', title: tt('Category'), sortable: true, nowrap: true });
     headers.push({ key: 'sourceAmount', value: 'sourceAmount', title: tt('Amount'), sortable: true, nowrap: true });
+    headers.push({ key: 'feeAmount', value: 'feeAmount', title: tt('Fee'), sortable: true, nowrap: true });
+    headers.push({ key: 'netAmount', value: 'netAmount', title: tt('Net Amount'), sortable: true, nowrap: true });
     headers.push({ key: 'sourceAccountName', value: 'sourceAccountName', title: tt('Account'), sortable: true, nowrap: true });
     headers.push({ key: 'accountBalance', value: 'accountBalance', title: tt(accountBalanceName), sortable: true, nowrap: true });
     headers.push({ key: 'comment', value: 'comment', title: tt('Description'), sortable: true, nowrap: true });

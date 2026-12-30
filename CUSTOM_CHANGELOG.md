@@ -67,3 +67,11 @@
   - 统计与汇总：`pkg/services/transactions.go` 的 GetAccountsTotalIncomeAndExpense / GetAccountsAndCategoriesTotalInflowAndOutflow / GetAccountsAndCategoriesMonthlyInflowAndOutflow 增加 fee/net 聚合（查询列加 `fee_amount`），`TransactionTotalAmount`/`TransactionAmountsAndCurrency`/`TransactionAmountsResponseItemAmountInfo`/`TransactionStatisticResponseItem` 增加 feeAmount/netAmount；`/transactions/amounts.json` 与 `/transactions/statistics.json` 返回两项汇总。
   - 前端：`src/models/transaction.ts` 增加 feeAmount/netAmount 字段及请求/响应类型；桌面 `EditDialog.vue` 与移动 `EditPage.vue` 收入交易新增「手续费」输入与只读「实收金额」（自动 = 金额 - 手续费），`TransactionEditPageBase.ts` 负责计算、校验（手续费不能大于交易金额）及类型切换清零；桌面 `ListPage.vue` 新增手续费/实收金额两列与顶部总手续费/总实收金额，移动 `ListPage.vue` 行内及月度合计显示；桌面统计页 `statistics/TransactionPage.vue` 概览新增总手续费/总实收金额；首页桌面/移动 `PeriodIncomeExpenseWidget.vue`、`MonthlyExpenseOverviewWidget.vue` 及 `stores/overview.ts`、`PeriodStatisticsWidgetBase.ts`、`src/stores/transaction.ts`、`src/stores/statistics.ts` 等显示手续费/实收金额；`src/locales/zh_Hans.json`/`en.json` 新增文案及错误翻译。
   - 部署：`.20` 执行 `database update` 新增 `fee_amount` 列；测试新增 fee 300→net 9700、修改 fee 500→net 9500、超限返回 205049、统计汇总一致、`vue-tsc` 与 `go test` 通过。
+
+
+## 2026-12-31 · 迭代 8：账户对账单新增手续费 / 实收金额两列
+
+- **feat(reconciliation)**：用户反馈账户「对账单」表格没有手续费与实收金额两栏。
+  - `src/views/base/accounts/ReconciliationStatementPageBase.ts` 新增 `getDisplayFeeAmount` / `getDisplayNetAmount`（仅收入交易显示，非收入显示 `-`；按币种/隐藏金额/默认币种格式化），并在 `getExportedData` 的 CSV/TSV/SSV 导出表头与数据行中在「金额」后加入「手续费」「实收金额」两列。
+  - 桌面端 `src/views/desktop/accounts/list/dialogs/ReconciliationStatementDialog.vue` 表格 headers 与 cell template 新增 `feeAmount`（手续费）和 `netAmount`（实收金额，收入高亮）两列；移动端 `src/views/mobile/accounts/ReconciliationStatementPage.vue` 交易行内新增手续费/实收金额显示。对账单接口原已返回 feeAmount/netAmount，无需改后端。
+  - `vue-tsc --noEmit` 通过；在 .56 构建并部署到 .20。
