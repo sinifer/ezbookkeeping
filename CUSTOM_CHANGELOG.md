@@ -41,3 +41,12 @@
 - **fix(login)**：桌面端 `src/views/desktop/LoginPage.vue` 删除 `<v-divider class="mt-2 mb-3" />` 与 `.auth-powered-by`（Powered by 记账本 v版本）块及未用 `version` 解构；移动端 `src/views/mobile/LoginPage.vue` 删除两处 `.login-page-powered-by` 块，并移除未用的 `openExternalUrl`（否则 `vue-tsc` 报 TS6133 构建失败）。其它认证页（忘记密码/解锁/验证/重置/OAuth）页脚保留。
 - **chore(deploy)**：新增 `deploy/ezbk-build-on-56.sh`（在构建机 198.2.219.56 构建前端/后端并输出到 `/opt/ezbookkeeping-builds/`）与 `deploy/ezbk-deploy-from-56.sh`（在运行机 193.22.152.20 从 56 拉取产物部署重启）。原因：.20 仅 3 核 3.8G，`npm run build` 会把内存/swap 打满卡死；构建环境迁移到 56（8核15G，Go 1.27.5、Node 26.15.1、gcc 13.3），.20 已清理源码与 Go/Node 工具链及旧迁移备份（释放约 6G）。
 - 已在 56 构建、20 拉取部署并验证：`https://jz.imsg.nl/` 200，登录页桌面 chunk 中 `Powered by` 由 6 处降为 5 处（仅剩其它认证页）。
+
+## 2026-12-30 · 迭代 5：注册需校验 sinifer 密码 + 验证邮箱页去页脚
+
+- **fix(verify-email)**：桌面端 `src/views/desktop/VerifyEmailPage.vue` 删除底部 `<v-divider>` 横线与 `.auth-powered-by`（Powered by 记账本 v版本）块及未使用的 `version`/`getClientDisplayVersion` 引用；构建产物中 `Powered by` 出现次数由 5 降为 4（仅剩忘记密码/解锁/重置/OAuth）。
+- **feat(signup)**：开启自助注册（`.20` conf `[user] enable_register = true`），但仍须验证管理员账号密码：
+  - 后端 `pkg/settings/setting.go` 新增 `[user] register_verify_username` 配置（`.20` 设为 `sinifer`）；`pkg/models/user.go` 的 `UserRegisterRequest` 新增 `verifyPassword`；`pkg/api/users.go` `UserRegisterHandler` 在校验通过后查 `sinifer` 用户并用 `IsPasswordEqualsUserPassword` 比对 `verifyPassword`，缺失或错误返回 `errs.ErrUserPasswordWrong`（201011 password is wrong / 前端显示“密码错误”），防止绕过前端直接调注册接口。
+  - 前端 `src/models/user.ts` User/UserRegisterRequest 增加 `verifyPassword`；`src/views/base/SignupPageBase.ts` 必填校验；`src/views/desktop/SignupPage.vue` 与 `src/views/mobile/SignupPage.vue` 新增「注册验证密码」输入框；`src/locales/zh_Hans.json` / `en.json` 新增对应文案。
+  - `.20` conf 备份 `/root/backup/ezbookkeeping.ini.bak-before-register-*`。
+  - 测试：缺失/错误 verifyPassword → 201011 password is wrong；临时测试用户密码正确 → 注册成功（测后已删除临时用户并恢复 `register_verify_username = sinifer`）；线上 `/server_settings.js` `_[r]=1`，登录页「创建新账号」可见。

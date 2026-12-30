@@ -41,6 +41,15 @@
             ></f7-list-input>
 
             <f7-list-input
+                type="password"
+                autocomplete="off"
+                clear-button
+                :label="tt('Registration Verification Password')"
+                :placeholder="tt('Enter the password of the sinifer account to create a new account')"
+                v-model:value="user.verifyPassword"
+            ></f7-list-input>
+
+            <f7-list-input
                 type="email"
                 autocomplete="email"
                 clear-button

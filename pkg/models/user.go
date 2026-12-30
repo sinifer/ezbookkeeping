@@ -171,6 +171,7 @@ type UserRegisterRequest struct {
 	Email              string          `json:"email" binding:"required,notBlank,max=100,validEmail"`
 	Nickname           string          `json:"nickname" binding:"required,notBlank,max=64,validNickname"`
 	Password           string          `json:"password" binding:"required,min=6,max=128"`
+	VerifyPassword     string          `json:"verifyPassword" binding:"omitempty,max=128"`
 	Language           string          `json:"language" binding:"required,min=2,max=16"`
 	DefaultCurrency    string          `json:"defaultCurrency" binding:"required,len=3,validCurrency"`
 	FirstDayOfWeek     core.WeekDay    `json:"firstDayOfWeek" binding:"min=0,max=6"`

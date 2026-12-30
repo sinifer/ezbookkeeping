@@ -3059,5 +3059,8 @@
     "Parameter Invalid": "Parameter Invalid",
     "Numeric Overflow": "Numeric Overflow",
     "Invalid date range": "Invalid date range",
-    "Click to close": "Click to close"
+    "Click to close": "Click to close",
+    "Registration Verification Password": "Registration Verification Password",
+    "Enter the password of the sinifer account to create a new account": "Enter the password of the sinifer account to create a new account",
+    "Registration verification password cannot be blank": "Registration verification password cannot be blank"
 }

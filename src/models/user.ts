@@ -12,6 +12,7 @@ export class User {
     public username: string = '';
     public password: string = '';
     public confirmPassword: string = '';
+    public verifyPassword: string = '';
     public email: string = '';
     public nickname: string = '';
     public language: string;
@@ -86,6 +87,7 @@ export class User {
             email: this.email,
             nickname: this.nickname,
             password: this.password,
+            verifyPassword: this.verifyPassword,
             language: this.language,
             defaultCurrency: this.defaultCurrency,
             firstDayOfWeek: this.firstDayOfWeek,
@@ -197,6 +199,7 @@ export interface UserRegisterRequest {
     readonly email: string;
     readonly nickname: string;
     readonly password: string;
+    readonly verifyPassword: string;
     readonly language: string;
     readonly defaultCurrency: string;
     readonly firstDayOfWeek: number;

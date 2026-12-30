@@ -83,6 +83,18 @@
                                         />
                                     </v-col>
                                 </v-row>
+                                <v-row>
+                                    <v-col cols="12" md="12">
+                                        <v-text-field
+                                            autocomplete="off"
+                                            type="password"
+                                            :disabled="submitting || navigateToHomePage"
+                                            :label="tt('Registration Verification Password')"
+                                            :placeholder="tt('Enter the password of the sinifer account to create a new account')"
+                                            v-model="user.verifyPassword"
+                                        />
+                                    </v-col>
+                                </v-row>
 
                                 <v-row>
                                     <v-col cols="12" md="12">

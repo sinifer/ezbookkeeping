@@ -70,6 +70,18 @@ func (a *UsersApi) UserRegisterHandler(c *core.WebContext) (any, *errs.Error) {
 	userRegisterReq.Email = strings.TrimSpace(userRegisterReq.Email)
 	userRegisterReq.Nickname = strings.TrimSpace(userRegisterReq.Nickname)
 
+	if verifyUsername := strings.TrimSpace(a.CurrentConfig().RegisterVerifyUsername); verifyUsername != "" {
+		verifyUser, err := a.users.GetUserByUsername(c, verifyUsername)
+		if err != nil || verifyUser == nil {
+			log.Errorf(c, "[users.UserRegisterHandler] failed to get registration verification user \"%s\", because %v", verifyUsername, err)
+			return nil, errs.ErrOperationFailed
+		}
+		if userRegisterReq.VerifyPassword == "" || !a.users.IsPasswordEqualsUserPassword(userRegisterReq.VerifyPassword, verifyUser) {
+			log.Warnf(c, "[users.UserRegisterHandler] registration verification password is invalid for verification user \"%s\"", verifyUsername)
+			return nil, errs.ErrUserPasswordWrong
+		}
+	}
+
 	user := &models.User{
 		Username:             userRegisterReq.Username,
 		Email:                userRegisterReq.Email,

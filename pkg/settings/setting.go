@@ -461,6 +461,7 @@ type Config struct {
 
 	// User
 	EnableUserRegister            bool
+	RegisterVerifyUsername        string
 	EnableUserVerifyEmail         bool
 	EnableUserForceVerifyEmail    bool
 	EnableUserCustomIcon          bool
@@ -1234,6 +1235,7 @@ func loadAuthConfiguration(config *Config, configFile *ini.File, sectionName str
 
 func loadUserConfiguration(config *Config, configFile *ini.File, sectionName string) error {
 	config.EnableUserRegister = getConfigItemBoolValue(configFile, sectionName, "enable_register", false)
+	config.RegisterVerifyUsername = strings.TrimSpace(getConfigItemStringValue(configFile, sectionName, "register_verify_username"))
 	config.EnableUserVerifyEmail = getConfigItemBoolValue(configFile, sectionName, "enable_email_verify", false)
 	config.EnableUserForceVerifyEmail = getConfigItemBoolValue(configFile, sectionName, "enable_force_email_verify", false)
 	config.EnableUserCustomIcon = getConfigItemBoolValue(configFile, sectionName, "enable_custom_icon", false)
