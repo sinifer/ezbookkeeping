@@ -35,3 +35,9 @@
 - 将用户可见的 “ezBookkeeping” 品牌文字替换为「记账本」：前端 `src/locales/*.json`（仅改 value，key 不变）、`src/index.html`/`desktop.html`/`mobile.html`（title、apple-mobile-web-app-title、description、noscript）、`vite.config.ts` PWA manifest（name/short_name/description）、桌面/移动登录与解锁等页面页脚（Powered by 记账本）、AboutDialog/AboutPage 文案；后端 `pkg/locales/*.go` 的 `AppName` 改为「记账本」（邮件/2FA 发行方显示）。
 - 保留未改：locale key 名、日志前缀、导入格式内部字段、沙箱消息签名、组件 name、`pkg/core/application.go` 的 `ApplicationName`（HTTP 头/MCP 等技术标识），以及图形 Logo/favicon 图片文件。
 - 构建部署：前端 `NODE_OPTIONS=--max-old-space-size=4096 bash deploy/ezbk-deploy.sh frontend`（3 核 4G 机器上约 13 分钟，默认堆会 OOM），后端 `deploy/ezbk-backend-quick.sh`；线上验证 `<title>`=记账本、manifest name/short_name=记账本、欢迎语“欢迎使用 记账本”。
+
+## 2026-12-30 · 迭代 4：去掉登录页底部横线/版本信息 + 构建迁移到 56
+
+- **fix(login)**：桌面端 `src/views/desktop/LoginPage.vue` 删除 `<v-divider class="mt-2 mb-3" />` 与 `.auth-powered-by`（Powered by 记账本 v版本）块及未用 `version` 解构；移动端 `src/views/mobile/LoginPage.vue` 删除两处 `.login-page-powered-by` 块，并移除未用的 `openExternalUrl`（否则 `vue-tsc` 报 TS6133 构建失败）。其它认证页（忘记密码/解锁/验证/重置/OAuth）页脚保留。
+- **chore(deploy)**：新增 `deploy/ezbk-build-on-56.sh`（在构建机 198.2.219.56 构建前端/后端并输出到 `/opt/ezbookkeeping-builds/`）与 `deploy/ezbk-deploy-from-56.sh`（在运行机 193.22.152.20 从 56 拉取产物部署重启）。原因：.20 仅 3 核 3.8G，`npm run build` 会把内存/swap 打满卡死；构建环境迁移到 56（8核15G，Go 1.27.5、Node 26.15.1、gcc 13.3），.20 已清理源码与 Go/Node 工具链及旧迁移备份（释放约 6G）。
+- 已在 56 构建、20 拉取部署并验证：`https://jz.imsg.nl/` 200，登录页桌面 chunk 中 `Powered by` 由 6 处降为 5 处（仅剩其它认证页）。
