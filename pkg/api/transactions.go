@@ -662,6 +662,8 @@ func (a *TransactionsApi) TransactionStatisticsHandler(c *core.WebContext) (any,
 			CategoryId:  totalAmountItem.CategoryId,
 			AccountId:   totalAmountItem.AccountId,
 			TotalAmount: totalAmountItem.Amount.String(),
+			FeeAmount:   totalAmountItem.FeeAmount.String(),
+			NetAmount:   totalAmountItem.NetAmount.String(),
 		}
 
 		if totalAmountItem.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT || totalAmountItem.Type == models.TRANSACTION_DB_TYPE_TRANSFER_IN {
@@ -732,6 +734,8 @@ func (a *TransactionsApi) TransactionStatisticsTrendsHandler(c *core.WebContext)
 				CategoryId:  totalAmountItem.CategoryId,
 				AccountId:   totalAmountItem.AccountId,
 				TotalAmount: totalAmountItem.Amount.String(),
+				FeeAmount:   totalAmountItem.FeeAmount.String(),
+				NetAmount:   totalAmountItem.NetAmount.String(),
 			}
 
 			if totalAmountItem.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT || totalAmountItem.Type == models.TRANSACTION_DB_TYPE_TRANSFER_IN {
@@ -888,7 +892,7 @@ func (a *TransactionsApi) TransactionAmountsHandler(c *core.WebContext) (any, *e
 	for i := 0; i < len(requestItems); i++ {
 		requestItem := requestItems[i]
 
-		incomeAmounts, expenseAmounts, err := a.transactions.GetAccountsTotalIncomeAndExpense(c, uid, requestItem.StartTime, requestItem.EndTime, excludeAccountIds, excludeCategoryIds, tagFilters, clientTimezone, transactionAmountsReq.UseTransactionTimezone)
+		incomeAmounts, expenseAmounts, feeAmounts, netAmounts, err := a.transactions.GetAccountsTotalIncomeAndExpense(c, uid, requestItem.StartTime, requestItem.EndTime, excludeAccountIds, excludeCategoryIds, tagFilters, clientTimezone, transactionAmountsReq.UseTransactionTimezone)
 
 		if err != nil {
 			log.Errorf(c, "[transactions.TransactionAmountsHandler] failed to get transaction amounts item for user \"uid:%d\", because %s", uid, err.Error())
@@ -912,10 +916,60 @@ func (a *TransactionsApi) TransactionAmountsHandler(c *core.WebContext) (any, *e
 					Currency:      account.Currency,
 					IncomeAmount:  big.NewInt(0),
 					ExpenseAmount: big.NewInt(0),
+					FeeAmount:     big.NewInt(0),
+					NetAmount:     big.NewInt(0),
 				}
 			}
 
 			totalAmounts.IncomeAmount.Add(totalAmounts.IncomeAmount, incomeAmount)
+			amountsMap[account.Currency] = totalAmounts
+		}
+
+		for accountId, feeAmount := range feeAmounts {
+			account, exists := accountMap[accountId]
+
+			if !exists {
+				log.Warnf(c, "[transactions.TransactionAmountsHandler] cannot find account for account \"id:%d\" of user \"uid:%d\"", accountId, uid)
+				continue
+			}
+
+			totalAmounts, exists := amountsMap[account.Currency]
+
+			if !exists {
+				totalAmounts = &models.TransactionAmountsAndCurrency{
+					Currency:      account.Currency,
+					IncomeAmount:  big.NewInt(0),
+					ExpenseAmount: big.NewInt(0),
+					FeeAmount:     big.NewInt(0),
+					NetAmount:     big.NewInt(0),
+				}
+			}
+
+			totalAmounts.FeeAmount.Add(totalAmounts.FeeAmount, feeAmount)
+			amountsMap[account.Currency] = totalAmounts
+		}
+
+		for accountId, netAmount := range netAmounts {
+			account, exists := accountMap[accountId]
+
+			if !exists {
+				log.Warnf(c, "[transactions.TransactionAmountsHandler] cannot find account for account \"id:%d\" of user \"uid:%d\"", accountId, uid)
+				continue
+			}
+
+			totalAmounts, exists := amountsMap[account.Currency]
+
+			if !exists {
+				totalAmounts = &models.TransactionAmountsAndCurrency{
+					Currency:      account.Currency,
+					IncomeAmount:  big.NewInt(0),
+					ExpenseAmount: big.NewInt(0),
+					FeeAmount:     big.NewInt(0),
+					NetAmount:     big.NewInt(0),
+				}
+			}
+
+			totalAmounts.NetAmount.Add(totalAmounts.NetAmount, netAmount)
 			amountsMap[account.Currency] = totalAmounts
 		}
 
@@ -934,6 +988,8 @@ func (a *TransactionsApi) TransactionAmountsHandler(c *core.WebContext) (any, *e
 					Currency:      account.Currency,
 					IncomeAmount:  big.NewInt(0),
 					ExpenseAmount: big.NewInt(0),
+					FeeAmount:     big.NewInt(0),
+					NetAmount:     big.NewInt(0),
 				}
 			}
 
@@ -948,6 +1004,8 @@ func (a *TransactionsApi) TransactionAmountsHandler(c *core.WebContext) (any, *e
 				Currency:      totalAmounts.Currency,
 				IncomeAmount:  totalAmounts.IncomeAmount.String(),
 				ExpenseAmount: totalAmounts.ExpenseAmount.String(),
+				FeeAmount:     totalAmounts.FeeAmount.String(),
+				NetAmount:     totalAmounts.NetAmount.String(),
 			})
 		}
 
@@ -1064,6 +1122,8 @@ func (a *TransactionsApi) TransactionDailyAmountsHandler(c *core.WebContext) (an
 					Currency:      account.Currency,
 					IncomeAmount:  big.NewInt(0),
 					ExpenseAmount: big.NewInt(0),
+					FeeAmount:     big.NewInt(0),
+					NetAmount:     big.NewInt(0),
 				}
 			}
 
@@ -1086,6 +1146,8 @@ func (a *TransactionsApi) TransactionDailyAmountsHandler(c *core.WebContext) (an
 					Currency:      account.Currency,
 					IncomeAmount:  big.NewInt(0),
 					ExpenseAmount: big.NewInt(0),
+					FeeAmount:     big.NewInt(0),
+					NetAmount:     big.NewInt(0),
 				}
 			}
 
@@ -1100,6 +1162,8 @@ func (a *TransactionsApi) TransactionDailyAmountsHandler(c *core.WebContext) (an
 				Currency:      total.Currency,
 				IncomeAmount:  total.IncomeAmount.String(),
 				ExpenseAmount: total.ExpenseAmount.String(),
+				FeeAmount:     total.FeeAmount.String(),
+				NetAmount:     total.NetAmount.String(),
 			})
 		}
 
@@ -1318,6 +1382,11 @@ func (a *TransactionsApi) TransactionCreateHandler(c *core.WebContext) (any, *er
 		return nil, errs.ErrTransactionDestinationAmountCannotBeSet
 	}
 
+	if transactionCreateReq.FeeAmount < 0 || transactionCreateReq.FeeAmount > transactionCreateReq.SourceAmount {
+		log.Warnf(c, "[transactions.TransactionCreateHandler] transaction fee amount is invalid")
+		return nil, errs.ErrTransactionFeeAmountInvalid
+	}
+
 	uid := c.GetCurrentUid()
 	user, err := a.users.GetUserById(c, uid)
 
@@ -1505,6 +1574,11 @@ func (a *TransactionsApi) TransactionModifyHandler(c *core.WebContext) (any, *er
 		return nil, errs.ErrIncompleteOrIncorrectSubmission
 	}
 
+	if transactionModifyReq.FeeAmount < 0 || transactionModifyReq.FeeAmount > transactionModifyReq.SourceAmount {
+		log.Warnf(c, "[transactions.TransactionModifyHandler] transaction fee amount is invalid")
+		return nil, errs.ErrTransactionFeeAmountInvalid
+	}
+
 	allTransactionTagIds, err := a.transactionTags.GetAllTagIdsOfTransactions(c, uid, []int64{transaction.TransactionId})
 
 	if err != nil {
@@ -1536,6 +1610,7 @@ func (a *TransactionsApi) TransactionModifyHandler(c *core.WebContext) (any, *er
 		TimezoneUtcOffset: transactionModifyReq.UtcOffset,
 		AccountId:         transactionModifyReq.SourceAccountId,
 		Amount:            transactionModifyReq.SourceAmount,
+		FeeAmount:         transactionModifyReq.FeeAmount,
 		HideAmount:        transactionModifyReq.HideAmount,
 		Comment:           transactionModifyReq.Comment,
 	}
@@ -1556,6 +1631,7 @@ func (a *TransactionsApi) TransactionModifyHandler(c *core.WebContext) (any, *er
 		newTransaction.TimezoneUtcOffset == transaction.TimezoneUtcOffset &&
 		newTransaction.AccountId == transaction.AccountId &&
 		newTransaction.Amount == transaction.Amount &&
+		newTransaction.FeeAmount == transaction.FeeAmount &&
 		(newTransaction.Type != models.TRANSACTION_DB_TYPE_TRANSFER_OUT || newTransaction.RelatedAccountId == transaction.RelatedAccountId) &&
 		(newTransaction.Type != models.TRANSACTION_DB_TYPE_TRANSFER_OUT || newTransaction.RelatedAccountAmount == transaction.RelatedAccountAmount) &&
 		newTransaction.HideAmount == transaction.HideAmount &&
@@ -3468,6 +3544,7 @@ func (a *TransactionsApi) createNewTransactionModel(uid int64, transactionCreate
 		TimezoneUtcOffset: transactionCreateReq.UtcOffset,
 		AccountId:         transactionCreateReq.SourceAccountId,
 		Amount:            transactionCreateReq.SourceAmount,
+		FeeAmount:         transactionCreateReq.FeeAmount,
 		HideAmount:        transactionCreateReq.HideAmount,
 		Comment:           transactionCreateReq.Comment,
 		CreatedIp:         clientIp,

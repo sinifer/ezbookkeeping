@@ -31,6 +31,20 @@
                              v-if="!loading || currentDisplayExpenseAmount">{{ currentDisplayExpenseAmount || tt('No data') }}</div>
                         <v-skeleton-loader class="skeleton-no-margin my-2" type="text" width="120px" :loading="true" v-else></v-skeleton-loader>
                     </div>
+                    <div class="overview-widget__stat">
+                        <span class="overview-widget__caption"><span class="overview-widget__dot" style="background-color: rgb(var(--v-theme-warning));"></span>{{ tt('Fee') }}</span>
+                        <div class="overview-widget__amount text-headline-small text-truncate"
+                             :class="{ 'text-medium-emphasis': !currentDisplayFeeAmount }"
+                             v-if="!loading || currentDisplayFeeAmount">{{ currentDisplayFeeAmount || tt('No data') }}</div>
+                        <v-skeleton-loader class="skeleton-no-margin my-2" type="text" width="120px" :loading="true" v-else></v-skeleton-loader>
+                    </div>
+                    <div class="overview-widget__stat">
+                        <span class="overview-widget__caption"><span class="overview-widget__dot bg-income"></span>{{ tt('Net Amount') }}</span>
+                        <div class="overview-widget__amount text-headline-small text-truncate"
+                             :class="{ 'text-income': !!currentDisplayNetAmount, 'text-medium-emphasis': !currentDisplayNetAmount }"
+                             v-if="!loading || currentDisplayNetAmount">{{ currentDisplayNetAmount || tt('No data') }}</div>
+                        <v-skeleton-loader class="skeleton-no-margin my-2" type="text" width="120px" :loading="true" v-else></v-skeleton-loader>
+                    </div>
                 </div>
                 <svg class="period-income-expense-widget__illustration img-with-direction mt-2" viewBox="0 0 144 112"
                      fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -89,6 +103,8 @@ const {
     currentDisplayDateTime,
     currentDisplayIncomeAmount,
     currentDisplayExpenseAmount,
+    currentDisplayFeeAmount,
+    currentDisplayNetAmount,
     currentDetailsUrl
 } = usePeriodStatisticsWidgetBase(props);
 

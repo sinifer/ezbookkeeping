@@ -58,3 +58,12 @@
   - 后端新增 `POST /api/verify_register_password.json`（`pkg/api/users.go` `UserVerifyRegisterPasswordHandler`，`UsersApi` 嵌入 `ApiUsingDuplicateChecker`，校验 `register_verify_username` 账号密码并带失败次数限流；`pkg/models/user.go` 新增 `UserVerifyRegisterPasswordRequest`；`cmd/webserver.go` 挂载路由，仅注册开启时可用）。
   - 前端 `src/lib/services.ts` 新增 `verifyRegisterPassword`；新增 `src/lib/register_verification.ts` 在内存中传递已验证密码；桌面/移动 `LoginPage.vue` 点击「创建新账号」改为弹窗/底部密码输入面板，验证成功后才跳转 `/signup` 并预填注册表单 `verifyPassword`；`SignupPageBase.ts` 读取已验证密码。服务端 `register.json` 仍强制校验，防止绕过。
   - 测试：空密码 200000；错误密码 201011 password is wrong；临时测试用户正确密码返回 true（测后已软删除并恢复 `register_verify_username = sinifer`）；构建产物包含新接口调用。
+
+
+## 2026-12-30 · 迭代 7：交易新增手续费 / 实收金额，并在列表、统计、首页展示
+
+- **feat(fee-net)**：商家收款手续费与实收金额：
+  - 后端 `pkg/models/transaction.go` Transaction 新增 `FeeAmount`（数据库 `fee_amount` 列，`xorm:"NOT NULL DEFAULT 0"`，通过 `database update` 自动加列，旧数据默认 0）；`TransactionCreateRequest`/`TransactionModifyRequest` 新增 `feeAmount`（`min=0`）；`TransactionInfoResponse` 新增 `feeAmount`/`netAmount`（`netAmount = sourceAmount - feeAmount`，后端计算）；`pkg/api/transactions.go` 创建/修改校验手续费不大于金额，`TransactionCreateHandler`/`TransactionModifyHandler`/`createNewTransactionModel`/统计接口映射更新；`pkg/errs/transaction.go` 新增 49 号错误 `ErrTransactionFeeAmountInvalid`（205049）。
+  - 统计与汇总：`pkg/services/transactions.go` 的 GetAccountsTotalIncomeAndExpense / GetAccountsAndCategoriesTotalInflowAndOutflow / GetAccountsAndCategoriesMonthlyInflowAndOutflow 增加 fee/net 聚合（查询列加 `fee_amount`），`TransactionTotalAmount`/`TransactionAmountsAndCurrency`/`TransactionAmountsResponseItemAmountInfo`/`TransactionStatisticResponseItem` 增加 feeAmount/netAmount；`/transactions/amounts.json` 与 `/transactions/statistics.json` 返回两项汇总。
+  - 前端：`src/models/transaction.ts` 增加 feeAmount/netAmount 字段及请求/响应类型；桌面 `EditDialog.vue` 与移动 `EditPage.vue` 收入交易新增「手续费」输入与只读「实收金额」（自动 = 金额 - 手续费），`TransactionEditPageBase.ts` 负责计算、校验（手续费不能大于交易金额）及类型切换清零；桌面 `ListPage.vue` 新增手续费/实收金额两列与顶部总手续费/总实收金额，移动 `ListPage.vue` 行内及月度合计显示；桌面统计页 `statistics/TransactionPage.vue` 概览新增总手续费/总实收金额；首页桌面/移动 `PeriodIncomeExpenseWidget.vue`、`MonthlyExpenseOverviewWidget.vue` 及 `stores/overview.ts`、`PeriodStatisticsWidgetBase.ts`、`src/stores/transaction.ts`、`src/stores/statistics.ts` 等显示手续费/实收金额；`src/locales/zh_Hans.json`/`en.json` 新增文案及错误翻译。
+  - 部署：`.20` 执行 `database update` 新增 `fee_amount` 列；测试新增 fee 300→net 9700、修改 fee 500→net 9500、超限返回 205049、统计汇总一致、`vue-tsc` 与 `go test` 通过。

@@ -367,6 +367,12 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
             if (!transaction.value.sourceAccountId || transaction.value.sourceAccountId === '') {
                 return 'Transaction account cannot be blank';
             }
+
+            const feeAmount = transaction.value.feeAmount || 0;
+
+            if (feeAmount < 0 || feeAmount > transaction.value.sourceAmount) {
+                return 'Transaction fee cannot be greater than the transaction amount';
+            }
         } else if (transaction.value.type === TransactionType.Transfer) {
             if (!transaction.value.transferCategoryId || transaction.value.transferCategoryId === '') {
                 return 'Transaction category cannot be blank';
@@ -538,12 +544,31 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
         return transactionsStore.getTransactionPictureUrl(pictureInfo);
     }
 
+    function updateTransactionNetAmount(): void {
+        const sourceAmount = transaction.value.sourceAmount || 0;
+        const feeAmount = transaction.value.feeAmount || 0;
+        transaction.value.netAmount = Math.max(sourceAmount - feeAmount, 0);
+    }
+
     watch(() => transaction.value.sourceAmount, (newValue, oldValue) => {
         if (mode.value === TransactionEditPageMode.View || loading.value) {
             return;
         }
 
+        updateTransactionNetAmount();
         transactionsStore.setTransactionSuitableDestinationAmount(transaction.value, oldValue, newValue);
+    });
+
+    watch(() => transaction.value.feeAmount, () => {
+        updateTransactionNetAmount();
+    });
+
+    watch(() => transaction.value.type, (newType) => {
+        if (newType !== TransactionType.Income) {
+            transaction.value.feeAmount = 0;
+        }
+
+        updateTransactionNetAmount();
     });
 
     watch(() => transaction.value.destinationAmount, (newValue) => {

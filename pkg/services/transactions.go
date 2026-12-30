@@ -1023,6 +1023,10 @@ func (s *TransactionService) ModifyTransaction(c core.Context, transaction *mode
 			updateCols = append(updateCols, "account_id")
 		}
 
+		if transaction.FeeAmount != oldTransaction.FeeAmount {
+			updateCols = append(updateCols, "fee_amount")
+		}
+
 		if transaction.Amount != oldTransaction.Amount {
 			if transaction.Type == models.TRANSACTION_DB_TYPE_MODIFY_BALANCE {
 				transaction.RelatedAccountAmount = oldTransaction.RelatedAccountAmount + transaction.Amount - oldTransaction.Amount
@@ -2185,9 +2189,9 @@ func (s *TransactionService) GetRelatedTransferTransaction(originalTransaction *
 }
 
 // GetAccountsTotalIncomeAndExpense returns the every accounts total income and expense amount by specific date range
-func (s *TransactionService) GetAccountsTotalIncomeAndExpense(c core.Context, uid int64, startUnixTime int64, endUnixTime int64, excludeAccountIds []int64, excludeCategoryIds []int64, tagFilters []*models.TransactionTagFilter, clientTimezone *time.Location, useTransactionTimezone bool) (map[int64]*big.Int, map[int64]*big.Int, error) {
+func (s *TransactionService) GetAccountsTotalIncomeAndExpense(c core.Context, uid int64, startUnixTime int64, endUnixTime int64, excludeAccountIds []int64, excludeCategoryIds []int64, tagFilters []*models.TransactionTagFilter, clientTimezone *time.Location, useTransactionTimezone bool) (map[int64]*big.Int, map[int64]*big.Int, map[int64]*big.Int, map[int64]*big.Int, error) {
 	if uid <= 0 {
-		return nil, nil, errs.ErrUserIdInvalid
+		return nil, nil, nil, nil, errs.ErrUserIdInvalid
 	}
 
 	startLocalDateTime := utils.FormatUnixTimeToNumericLocalDateTime(startUnixTime, clientTimezone)
@@ -2196,11 +2200,13 @@ func (s *TransactionService) GetAccountsTotalIncomeAndExpense(c core.Context, ui
 	allTransactions, err := s.getAllTransactionsInSpecifiedDateRange(c, uid, startUnixTime, endUnixTime, excludeAccountIds, excludeCategoryIds, tagFilters, clientTimezone)
 
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, nil, err
 	}
 
 	incomeAmounts := make(map[int64]*big.Int)
 	expenseAmounts := make(map[int64]*big.Int)
+	feeAmounts := make(map[int64]*big.Int)
+	netAmounts := make(map[int64]*big.Int)
 
 	for i := 0; i < len(allTransactions); i++ {
 		transaction := allTransactions[i]
@@ -2232,9 +2238,29 @@ func (s *TransactionService) GetAccountsTotalIncomeAndExpense(c core.Context, ui
 
 		totalAmounts.Add(totalAmounts, big.NewInt(transaction.Amount))
 		amountsMap[transaction.AccountId] = totalAmounts
+
+		if transaction.Type == models.TRANSACTION_DB_TYPE_INCOME {
+			feeAmount, exists := feeAmounts[transaction.AccountId]
+
+			if !exists {
+				feeAmount = big.NewInt(0)
+			}
+
+			feeAmount.Add(feeAmount, big.NewInt(transaction.FeeAmount))
+			feeAmounts[transaction.AccountId] = feeAmount
+
+			netAmount, exists := netAmounts[transaction.AccountId]
+
+			if !exists {
+				netAmount = big.NewInt(0)
+			}
+
+			netAmount.Add(netAmount, big.NewInt(transaction.Amount-transaction.FeeAmount))
+			netAmounts[transaction.AccountId] = netAmount
+		}
 	}
 
-	return incomeAmounts, expenseAmounts, nil
+	return incomeAmounts, expenseAmounts, feeAmounts, netAmounts, nil
 }
 
 // GetAccountsDailyIncomeAndExpense returns daily income and expense amounts grouped by account
@@ -2358,7 +2384,7 @@ func (s *TransactionService) GetAccountsAndCategoriesTotalInflowAndOutflow(c cor
 			finalConditionParams = append(finalConditionParams, "%%"+keyword+"%%")
 		}
 
-		sess := s.UserDataDB(uid).NewSession(c).Select("type, category_id, account_id, related_account_id, transaction_time, timezone_utc_offset, amount").Where(finalCondition, finalConditionParams...)
+		sess := s.UserDataDB(uid).NewSession(c).Select("type, category_id, account_id, related_account_id, transaction_time, timezone_utc_offset, amount, fee_amount").Where(finalCondition, finalConditionParams...)
 		sess = s.appendFilterTagIdsConditionToQuery(sess, uid, maxTransactionTime, minTransactionTime, tagFilters, noTags)
 
 		err := sess.Limit(pageCountForLoadTransactionAmounts, 0).OrderBy("transaction_time desc").Find(&transactions)
@@ -2408,12 +2434,16 @@ func (s *TransactionService) GetAccountsAndCategoriesTotalInflowAndOutflow(c cor
 				AccountId:        transaction.AccountId,
 				RelatedAccountId: transaction.RelatedAccountId,
 				Amount:           big.NewInt(0),
+				FeeAmount:        big.NewInt(0),
+				NetAmount:        big.NewInt(0),
 			}
 
 			transactionTotalAmountsMap[groupKey] = totalAmounts
 		}
 
 		totalAmounts.Amount.Add(totalAmounts.Amount, big.NewInt(transaction.Amount))
+		totalAmounts.FeeAmount.Add(totalAmounts.FeeAmount, big.NewInt(transaction.FeeAmount))
+		totalAmounts.NetAmount.Add(totalAmounts.NetAmount, big.NewInt(transaction.Amount-transaction.FeeAmount))
 	}
 
 	transactionTotalAmounts := make([]*models.TransactionTotalAmount, 0, len(transactionTotalAmountsMap))
@@ -2515,7 +2545,7 @@ func (s *TransactionService) GetAccountsAndCategoriesMonthlyInflowAndOutflow(c c
 			finalConditionParams = append(finalConditionParams, "%%"+keyword+"%%")
 		}
 
-		sess := s.UserDataDB(uid).NewSession(c).Select("type, category_id, account_id, related_account_id, transaction_time, timezone_utc_offset, amount").Where(finalCondition, finalConditionParams...)
+		sess := s.UserDataDB(uid).NewSession(c).Select("type, category_id, account_id, related_account_id, transaction_time, timezone_utc_offset, amount, fee_amount").Where(finalCondition, finalConditionParams...)
 		sess = s.appendFilterTagIdsConditionToQuery(sess, uid, maxTransactionTime, minTransactionTime, tagFilters, noTags)
 
 		err := sess.Limit(pageCountForLoadTransactionAmounts, 0).OrderBy("transaction_time desc").Find(&transactions)
@@ -2568,12 +2598,16 @@ func (s *TransactionService) GetAccountsAndCategoriesMonthlyInflowAndOutflow(c c
 				AccountId:        transaction.AccountId,
 				RelatedAccountId: transaction.RelatedAccountId,
 				Amount:           big.NewInt(0),
+				FeeAmount:        big.NewInt(0),
+				NetAmount:        big.NewInt(0),
 			}
 
 			transactionsMonthlyAmountsMap[groupKey] = transactionAmounts
 		}
 
 		transactionAmounts.Amount.Add(transactionAmounts.Amount, big.NewInt(transaction.Amount))
+		transactionAmounts.FeeAmount.Add(transactionAmounts.FeeAmount, big.NewInt(transaction.FeeAmount))
+		transactionAmounts.NetAmount.Add(transactionAmounts.NetAmount, big.NewInt(transaction.Amount-transaction.FeeAmount))
 	}
 
 	for groupKey, transaction := range transactionsMonthlyAmountsMap {
@@ -2961,7 +2995,7 @@ func (s *TransactionService) getAllTransactionsInSpecifiedDateRange(c core.Conte
 		finalConditionParams = append(finalConditionParams, minTransactionTime)
 		finalConditionParams = append(finalConditionParams, maxTransactionTime)
 
-		sess := s.UserDataDB(uid).NewSession(c).Select("type, account_id, transaction_time, timezone_utc_offset, amount").Where(condition, finalConditionParams...)
+		sess := s.UserDataDB(uid).NewSession(c).Select("type, account_id, transaction_time, timezone_utc_offset, amount, fee_amount").Where(condition, finalConditionParams...)
 		sess = s.appendFilterTagIdsConditionToQuery(sess, uid, maxTransactionTime, minTransactionTime, tagFilters, false)
 
 		err := sess.Limit(pageCountForLoadTransactionAmounts, 0).OrderBy("transaction_time desc").Find(&transactions)

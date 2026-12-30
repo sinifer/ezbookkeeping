@@ -1252,6 +1252,7 @@
         "transaction time is invalid": "Transaction time is invalid",
         "transaction time zone is invalid": "Transaction time zone is invalid",
         "transaction amount is invalid": "Transaction amount is invalid",
+        "transaction fee amount is invalid": "Transaction fee amount is invalid",
         "geographic location is invalid": "Geographic location is invalid",
         "no transactions": "No transactions",
         "too many transactions": "Too many transactions",
@@ -3062,5 +3063,12 @@
     "Click to close": "Click to close",
     "Registration Verification Password": "Registration Verification Password",
     "Enter the password of the sinifer account to create a new account": "Enter the password of the sinifer account to create a new account",
-    "Registration verification password cannot be blank": "Registration verification password cannot be blank"
+    "Registration verification password cannot be blank": "Registration verification password cannot be blank",
+    "Fee": "Fee",
+    "Net Amount": "Net Amount",
+    "Total Fee": "Total Fee",
+    "Total Net Amount": "Total Net Amount",
+    "Monthly fee": "Monthly fee",
+    "Monthly net amount": "Monthly net amount",
+    "Transaction fee cannot be greater than the transaction amount": "Transaction fee cannot be greater than the transaction amount"
 }

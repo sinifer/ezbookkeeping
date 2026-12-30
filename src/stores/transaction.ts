@@ -101,6 +101,10 @@ export interface TransactionTotalAmount {
     incompleteExpense: boolean;
     income: BigDecimal;
     incompleteIncome: boolean;
+    fee: BigDecimal;
+    incompleteFee: boolean;
+    net: BigDecimal;
+    incompleteNet: boolean;
 }
 
 export interface TransactionDailyTotalAmounts {
@@ -235,7 +239,9 @@ export const useTransactionsStore = defineStore('transactions', () => {
                     const lastMonthList = transactions.value[transactions.value.length - 1] as TransactionMonthList;
 
                     if (lastMonthList.inflowOutflowTotalAmount.incompleteExpense || lastMonthList.inflowOutflowTotalAmount.incompleteIncome
-                        || lastMonthList.incomeExpenseTotalAmount.incompleteExpense || lastMonthList.incomeExpenseTotalAmount.incompleteIncome) {
+                        || lastMonthList.inflowOutflowTotalAmount.incompleteFee || lastMonthList.inflowOutflowTotalAmount.incompleteNet
+                        || lastMonthList.incomeExpenseTotalAmount.incompleteExpense || lastMonthList.incomeExpenseTotalAmount.incompleteIncome
+                        || lastMonthList.incomeExpenseTotalAmount.incompleteFee || lastMonthList.incomeExpenseTotalAmount.incompleteNet) {
                         // calculate the total amount of last month which has incomplete total amount before starting to process a new request
                         calculateMonthTotalAmount(lastMonthList, defaultCurrency, transactionsFilter.value.accountIds, false);
                     }
@@ -274,7 +280,11 @@ export const useTransactionsStore = defineStore('transactions', () => {
                             expense: BIG_DECIMAL_ZERO,
                             incompleteExpense: true,
                             income: BIG_DECIMAL_ZERO,
-                            incompleteIncome: true
+                            incompleteIncome: true,
+                            fee: BIG_DECIMAL_ZERO,
+                            incompleteFee: true,
+                            net: BIG_DECIMAL_ZERO,
+                            incompleteNet: true
                         },
                         inflowOutflowDailyTotalAmounts: {},
                         incomeExpenseTotalAmount: {
@@ -282,7 +292,11 @@ export const useTransactionsStore = defineStore('transactions', () => {
                             expense: BIG_DECIMAL_ZERO,
                             incompleteExpense: true,
                             income: BIG_DECIMAL_ZERO,
-                            incompleteIncome: true
+                            incompleteIncome: true,
+                            fee: BIG_DECIMAL_ZERO,
+                            incompleteFee: true,
+                            net: BIG_DECIMAL_ZERO,
+                            incompleteNet: true
                         },
                         incomeExpenseDailyTotalAmounts: {}
                     };
@@ -384,10 +398,14 @@ export const useTransactionsStore = defineStore('transactions', () => {
         let totalInflow: BigDecimal = BIG_DECIMAL_ZERO;
         let totalExpense: BigDecimal = BIG_DECIMAL_ZERO;
         let totalIncome: BigDecimal = BIG_DECIMAL_ZERO;
+        let totalFee: BigDecimal = BIG_DECIMAL_ZERO;
+        let totalNet: BigDecimal = BIG_DECIMAL_ZERO;
         let hasUnCalculatedTotalOutflow = false;
         let hasUnCalculatedTotalInflow = false;
         let hasUnCalculatedTotalExpense = false;
         let hasUnCalculatedTotalIncome = false;
+        let hasUnCalculatedTotalFee = false;
+        let hasUnCalculatedTotalNet = false;
 
         const allAccountIdsMap: Record<string, boolean> = {};
         let totalAccountIdsCount = 0;
@@ -414,7 +432,11 @@ export const useTransactionsStore = defineStore('transactions', () => {
                     expense: BIG_DECIMAL_ZERO,
                     incompleteExpense: false,
                     income: BIG_DECIMAL_ZERO,
-                    incompleteIncome: false
+                    incompleteIncome: false,
+                    fee: BIG_DECIMAL_ZERO,
+                    incompleteFee: false,
+                    net: BIG_DECIMAL_ZERO,
+                    incompleteNet: false
                 };
                 inflowOutflowDailyTotalAmounts[transactionDay] = inflowOutflowDailyTotalAmount;
             }
@@ -425,12 +447,18 @@ export const useTransactionsStore = defineStore('transactions', () => {
                     expense: BIG_DECIMAL_ZERO,
                     incompleteExpense: false,
                     income: BIG_DECIMAL_ZERO,
-                    incompleteIncome: false
+                    incompleteIncome: false,
+                    fee: BIG_DECIMAL_ZERO,
+                    incompleteFee: false,
+                    net: BIG_DECIMAL_ZERO,
+                    incompleteNet: false
                 };
                 incomeExpenseDailyTotalAmounts[transactionDay] = incomeExpenseDailyTotalAmount;
             }
 
             let amount: BigDecimal = parseBigDecimal(transaction.sourceAmount);
+            let feeAmount: BigDecimal = BIG_DECIMAL_ZERO;
+            let netAmount: BigDecimal = BIG_DECIMAL_ZERO;
             let account = transaction.sourceAccount;
 
             if (totalAccountIdsCount > 0 && transaction.destinationAccount
@@ -459,8 +487,14 @@ export const useTransactionsStore = defineStore('transactions', () => {
                     } else if (transaction.type === TransactionType.Income) {
                         hasUnCalculatedTotalInflow = true;
                         hasUnCalculatedTotalIncome = true;
+                        hasUnCalculatedTotalFee = true;
+                        hasUnCalculatedTotalNet = true;
                         inflowOutflowDailyTotalAmount.incompleteIncome = true;
+                        inflowOutflowDailyTotalAmount.incompleteFee = true;
+                        inflowOutflowDailyTotalAmount.incompleteNet = true;
                         incomeExpenseDailyTotalAmount.incompleteIncome = true;
+                        incomeExpenseDailyTotalAmount.incompleteFee = true;
+                        incomeExpenseDailyTotalAmount.incompleteNet = true;
                     } else if (transaction.type === TransactionType.Transfer) {
                         if (allAccountIdsMap[transaction.sourceAccountId] && allAccountIdsMap[transaction.destinationAccountId]) {
                             // Do Nothing
@@ -485,6 +519,30 @@ export const useTransactionsStore = defineStore('transactions', () => {
                 amount = balance;
             }
 
+            if (transaction.type === TransactionType.Income) {
+                feeAmount = parseBigDecimal(transaction.feeAmount || 0);
+                netAmount = parseBigDecimal(transaction.netAmount ?? (transaction.sourceAmount - (transaction.feeAmount || 0)));
+
+                if (account.currency !== defaultCurrency) {
+                    const exchangedFee = exchangeRatesStore.getExchangedAmount(feeAmount, account.currency, defaultCurrency);
+                    const exchangedNet = exchangeRatesStore.getExchangedAmount(netAmount, account.currency, defaultCurrency);
+
+                    if (exchangedFee) {
+                        feeAmount = exchangedFee;
+                    } else {
+                        feeAmount = BIG_DECIMAL_ZERO;
+                        hasUnCalculatedTotalFee = true;
+                    }
+
+                    if (exchangedNet) {
+                        netAmount = exchangedNet;
+                    } else {
+                        netAmount = BIG_DECIMAL_ZERO;
+                        hasUnCalculatedTotalNet = true;
+                    }
+                }
+            }
+
             if (transaction.type === TransactionType.Expense) {
                 totalOutflow = totalOutflow.add(amount);
                 totalExpense = totalExpense.add(amount);
@@ -493,8 +551,14 @@ export const useTransactionsStore = defineStore('transactions', () => {
             } else if (transaction.type === TransactionType.Income) {
                 totalInflow = totalInflow.add(amount);
                 totalIncome = totalIncome.add(amount);
+                totalFee = totalFee.add(feeAmount);
+                totalNet = totalNet.add(netAmount);
                 inflowOutflowDailyTotalAmount.income = inflowOutflowDailyTotalAmount.income.add(amount);
+                inflowOutflowDailyTotalAmount.fee = inflowOutflowDailyTotalAmount.fee.add(feeAmount);
+                inflowOutflowDailyTotalAmount.net = inflowOutflowDailyTotalAmount.net.add(netAmount);
                 incomeExpenseDailyTotalAmount.income = incomeExpenseDailyTotalAmount.income.add(amount);
+                incomeExpenseDailyTotalAmount.fee = incomeExpenseDailyTotalAmount.fee.add(feeAmount);
+                incomeExpenseDailyTotalAmount.net = incomeExpenseDailyTotalAmount.net.add(netAmount);
             } else if (transaction.type === TransactionType.Transfer && totalAccountIdsCount > 0) {
                 if (allAccountIdsMap[transaction.sourceAccountId] && allAccountIdsMap[transaction.destinationAccountId]) {
                     // Do Nothing
@@ -519,12 +583,20 @@ export const useTransactionsStore = defineStore('transactions', () => {
         transactionMonthList.inflowOutflowTotalAmount.incompleteExpense = incomplete || hasUnCalculatedTotalOutflow;
         transactionMonthList.inflowOutflowTotalAmount.income = totalInflow.truncate();
         transactionMonthList.inflowOutflowTotalAmount.incompleteIncome = incomplete || hasUnCalculatedTotalInflow;
+        transactionMonthList.inflowOutflowTotalAmount.fee = totalFee.truncate();
+        transactionMonthList.inflowOutflowTotalAmount.incompleteFee = incomplete || hasUnCalculatedTotalFee;
+        transactionMonthList.inflowOutflowTotalAmount.net = totalNet.truncate();
+        transactionMonthList.inflowOutflowTotalAmount.incompleteNet = incomplete || hasUnCalculatedTotalNet;
 
         transactionMonthList.incomeExpenseTotalAmount.transactionCount = transactionMonthList.items.length;
         transactionMonthList.incomeExpenseTotalAmount.expense = totalExpense.truncate();
         transactionMonthList.incomeExpenseTotalAmount.incompleteExpense = incomplete || hasUnCalculatedTotalExpense;
         transactionMonthList.incomeExpenseTotalAmount.income = totalIncome.truncate();
         transactionMonthList.incomeExpenseTotalAmount.incompleteIncome = incomplete || hasUnCalculatedTotalIncome;
+        transactionMonthList.incomeExpenseTotalAmount.fee = totalFee.truncate();
+        transactionMonthList.incomeExpenseTotalAmount.incompleteFee = incomplete || hasUnCalculatedTotalFee;
+        transactionMonthList.incomeExpenseTotalAmount.net = totalNet.truncate();
+        transactionMonthList.incomeExpenseTotalAmount.incompleteNet = incomplete || hasUnCalculatedTotalNet;
 
         for (const day of keys(transactionMonthList.inflowOutflowDailyTotalAmounts)) {
             delete transactionMonthList.inflowOutflowDailyTotalAmounts[day];
@@ -539,7 +611,11 @@ export const useTransactionsStore = defineStore('transactions', () => {
                 expense: inflowOutflowDailyTotalAmount.expense.truncate(),
                 incompleteExpense: incomplete || inflowOutflowDailyTotalAmount.incompleteExpense,
                 income: inflowOutflowDailyTotalAmount.income.truncate(),
-                incompleteIncome: incomplete || inflowOutflowDailyTotalAmount.incompleteIncome
+                incompleteIncome: incomplete || inflowOutflowDailyTotalAmount.incompleteIncome,
+                fee: inflowOutflowDailyTotalAmount.fee.truncate(),
+                incompleteFee: incomplete || inflowOutflowDailyTotalAmount.incompleteFee,
+                net: inflowOutflowDailyTotalAmount.net.truncate(),
+                incompleteNet: incomplete || inflowOutflowDailyTotalAmount.incompleteNet
             };
         }
         for (const [day, incomeExpenseDailyTotalAmount] of entries(incomeExpenseDailyTotalAmounts)) {
@@ -548,7 +624,11 @@ export const useTransactionsStore = defineStore('transactions', () => {
                 expense: incomeExpenseDailyTotalAmount.expense.truncate(),
                 incompleteExpense: incomplete || incomeExpenseDailyTotalAmount.incompleteExpense,
                 income: incomeExpenseDailyTotalAmount.income.truncate(),
-                incompleteIncome: incomplete || incomeExpenseDailyTotalAmount.incompleteIncome
+                incompleteIncome: incomplete || incomeExpenseDailyTotalAmount.incompleteIncome,
+                fee: incomeExpenseDailyTotalAmount.fee.truncate(),
+                incompleteFee: incomplete || incomeExpenseDailyTotalAmount.incompleteFee,
+                net: incomeExpenseDailyTotalAmount.net.truncate(),
+                incompleteNet: incomplete || incomeExpenseDailyTotalAmount.incompleteNet
             };
         }
     }
@@ -683,7 +763,11 @@ export const useTransactionsStore = defineStore('transactions', () => {
                 expense: BIG_DECIMAL_ZERO,
                 incompleteExpense: true,
                 income: BIG_DECIMAL_ZERO,
-                incompleteIncome: true
+                incompleteIncome: true,
+                fee: BIG_DECIMAL_ZERO,
+                incompleteFee: true,
+                net: BIG_DECIMAL_ZERO,
+                incompleteNet: true
             },
             inflowOutflowDailyTotalAmounts: {},
             incomeExpenseTotalAmount: {
@@ -691,7 +775,11 @@ export const useTransactionsStore = defineStore('transactions', () => {
                 expense: BIG_DECIMAL_ZERO,
                 incompleteExpense: true,
                 income: BIG_DECIMAL_ZERO,
-                incompleteIncome: true
+                incompleteIncome: true,
+                fee: BIG_DECIMAL_ZERO,
+                incompleteFee: true,
+                net: BIG_DECIMAL_ZERO,
+                incompleteNet: true
             },
             incomeExpenseDailyTotalAmounts: {}
         };

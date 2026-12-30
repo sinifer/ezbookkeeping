@@ -39,6 +39,18 @@
                     <v-skeleton-loader class="d-inline-block skeleton-no-margin mt-1 pb-1" width="100px" type="text" :loading="true" v-else-if="loading && (!transactionOverview || !transactionOverview.thisMonth || !transactionOverview.thisMonth.valid)"></v-skeleton-loader>
                 </div>
 
+                <div class="monthly-expense-widget__income mt-1">
+                    <span class="monthly-expense-widget__income-dot"></span>
+                    <span class="text-medium-emphasis text-truncate">{{ tt('Monthly fee') }}</span>
+                    <span class="font-weight-bold text-body-medium text-truncate" v-if="!loading || (transactionOverview && transactionOverview.thisMonth && transactionOverview.thisMonth.valid)">{{ transactionOverview && transactionOverview.thisMonth ? getDisplayFeeAmount(transactionOverview.thisMonth) : '-' }}</span>
+                </div>
+
+                <div class="monthly-expense-widget__income mt-1">
+                    <span class="monthly-expense-widget__income-dot"></span>
+                    <span class="text-medium-emphasis text-truncate">{{ tt('Monthly net amount') }}</span>
+                    <span class="font-weight-bold text-body-medium text-truncate" v-if="!loading || (transactionOverview && transactionOverview.thisMonth && transactionOverview.thisMonth.valid)">{{ transactionOverview && transactionOverview.thisMonth ? getDisplayNetAmount(transactionOverview.thisMonth) : '-' }}</span>
+                </div>
+
                 <v-btn class="monthly-expense-widget__details mt-4" variant="tonal" :to="currentDetailsUrl">{{ tt('View Details') }}</v-btn>
             </div>
 
@@ -104,7 +116,9 @@ const {
     transactionOverview,
     currentDetailsUrl,
     getDisplayIncomeAmount,
-    getDisplayExpenseAmount
+    getDisplayExpenseAmount,
+    getDisplayFeeAmount,
+    getDisplayNetAmount
 } = usePeriodStatisticsWidgetBase({
     dateType: DateRange.ThisMonth.type
 });

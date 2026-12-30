@@ -51,10 +51,16 @@ import {
 export interface TransactionListDisplayTotalAmount {
     incomeIsZero: boolean;
     expenseIsZero: boolean;
+    feeIsZero: boolean;
+    netIsZero: boolean;
     income: string;
     expense: string;
+    fee: string;
+    net: string;
     incomeInDefaultCurrency: string;
     expenseInDefaultCurrency: string;
+    feeInDefaultCurrency: string;
+    netInDefaultCurrency: string;
 }
 
 export class TransactionListPageType implements TypeAndName {
@@ -410,10 +416,16 @@ export function useTransactionListPageBase() {
         const displayMonthlyTotalAmount: TransactionListDisplayTotalAmount = {
             incomeIsZero: totalAmount.income.isZero(),
             expenseIsZero: totalAmount.expense.isZero(),
+            feeIsZero: totalAmount.fee.isZero(),
+            netIsZero: totalAmount.net.isZero(),
             income: getDisplayTotalAmount(totalAmount.income, selectedAccountDefaultCurrency.value, prefix, totalAmount.incompleteIncome),
             expense: getDisplayTotalAmount(totalAmount.expense, selectedAccountDefaultCurrency.value, prefix, totalAmount.incompleteExpense),
+            fee: getDisplayTotalAmount(totalAmount.fee, selectedAccountDefaultCurrency.value, prefix, totalAmount.incompleteFee),
+            net: getDisplayTotalAmount(totalAmount.net, selectedAccountDefaultCurrency.value, prefix, totalAmount.incompleteNet),
             incomeInDefaultCurrency: getDisplayTotalAmount(totalAmount.income, selectedAccountDefaultCurrency.value, prefix, totalAmount.incompleteIncome, true),
-            expenseInDefaultCurrency: getDisplayTotalAmount(totalAmount.expense, selectedAccountDefaultCurrency.value, prefix, totalAmount.incompleteExpense, true)
+            expenseInDefaultCurrency: getDisplayTotalAmount(totalAmount.expense, selectedAccountDefaultCurrency.value, prefix, totalAmount.incompleteExpense, true),
+            feeInDefaultCurrency: getDisplayTotalAmount(totalAmount.fee, selectedAccountDefaultCurrency.value, prefix, totalAmount.incompleteFee, true),
+            netInDefaultCurrency: getDisplayTotalAmount(totalAmount.net, selectedAccountDefaultCurrency.value, prefix, totalAmount.incompleteNet, true)
         };
 
         return displayMonthlyTotalAmount;
@@ -506,6 +518,23 @@ export function useTransactionListPageBase() {
         return userDefaultCurrency.value;
     }
 
+    function getDisplayFeeAmount(transaction: Transaction, inUserDefaultCurrency?: boolean): string {
+        if (transaction.type !== TransactionType.Income) {
+            return '-';
+        }
+
+        return formatAmount(parseBigDecimal(transaction.feeAmount || 0), transaction.hideAmount, getDisplayAmountCurrency(transaction), inUserDefaultCurrency);
+    }
+
+    function getDisplayNetAmount(transaction: Transaction, inUserDefaultCurrency?: boolean): string {
+        if (transaction.type !== TransactionType.Income) {
+            return '-';
+        }
+
+        const netAmount = transaction.netAmount ?? (transaction.sourceAmount - (transaction.feeAmount || 0));
+        return formatAmount(parseBigDecimal(netAmount), transaction.hideAmount, getDisplayAmountCurrency(transaction), inUserDefaultCurrency);
+    }
+
     function getTransactionTypeName(type: number | null, defaultName: string): string {
         switch (type){
             case TransactionType.ModifyBalance:
@@ -587,6 +616,8 @@ export function useTransactionListPageBase() {
         getDisplayTimeInDefaultTimezone,
         getDisplayAmount,
         getDisplayAmountCurrency,
+        getDisplayFeeAmount,
+        getDisplayNetAmount,
         getTransactionTypeName,
         getTransactionPictureUrl
     };

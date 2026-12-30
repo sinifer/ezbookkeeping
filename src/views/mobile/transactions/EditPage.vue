@@ -83,6 +83,29 @@
             </f7-list-item>
 
             <f7-list-item
+                class="transaction-edit-amount"
+                link="#" no-chevron
+                :header="tt('Fee')"
+                :title="getDisplayAmount(parseBigDecimal(transaction.feeAmount), transaction.hideAmount, sourceAccountCurrency)"
+                @click="showFeeAmountSheet = true"
+                v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction && transaction.type === TransactionType.Income"
+            >
+                <number-pad-sheet :min-value="0"
+                                  :max-value="TRANSACTION_MAX_AMOUNT"
+                                  :currency="sourceAccountCurrency"
+                                  v-model:show="showFeeAmountSheet"
+                                  v-model="transaction.feeAmount"
+                ></number-pad-sheet>
+            </f7-list-item>
+
+            <f7-list-item
+                class="transaction-edit-amount"
+                :header="tt('Net Amount')"
+                :title="getDisplayAmount(parseBigDecimal(transaction.netAmount), transaction.hideAmount, sourceAccountCurrency)"
+                v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction && transaction.type === TransactionType.Income"
+            ></f7-list-item>
+
+            <f7-list-item
                 class="transaction-edit-amount text-color-primary"
                 link="#" no-chevron
                 :class="destinationAmountClass"
@@ -679,6 +702,7 @@ const showGeoLocationActionSheet = ref<boolean>(false);
 const showMoreActionSheet = ref<boolean>(false);
 const showSourceAmountSheet = ref<boolean>(false);
 const showDestinationAmountSheet = ref<boolean>(false);
+const showFeeAmountSheet = ref<boolean>(false);
 const showCategorySheet = ref<boolean>(false);
 const showSourceAccountSheet = ref<boolean>(false);
 const showDestinationAccountSheet = ref<boolean>(false);

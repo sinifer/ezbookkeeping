@@ -131,6 +131,31 @@
                                                   :enable-formula="mode !== TransactionEditPageMode.View"
                                                   v-model="transaction.sourceAmount"/>
                                 </v-col>
+                                <v-col cols="12" md="6" v-if="type === TransactionEditPageType.Transaction && transaction.type === TransactionType.Income">
+                                    <amount-input class="transaction-edit-fee"
+                                                  :currency="sourceAccountCurrency"
+                                                  :show-currency="true"
+                                                  :readonly="mode === TransactionEditPageMode.View"
+                                                  :disabled="loading || submitting || recognizing"
+                                                  :persistent-placeholder="true"
+                                                  :hide="transaction.hideAmount"
+                                                  :label="tt('Fee')"
+                                                  :placeholder="tt('Fee')"
+                                                  :enable-formula="mode !== TransactionEditPageMode.View"
+                                                  v-model="transaction.feeAmount"/>
+                                </v-col>
+                                <v-col cols="12" md="6" v-if="type === TransactionEditPageType.Transaction && transaction.type === TransactionType.Income">
+                                    <amount-input class="transaction-edit-net-amount"
+                                                  :currency="sourceAccountCurrency"
+                                                  :show-currency="true"
+                                                  :readonly="true"
+                                                  :disabled="loading || submitting || recognizing"
+                                                  :persistent-placeholder="true"
+                                                  :hide="transaction.hideAmount"
+                                                  :label="tt('Net Amount')"
+                                                  :placeholder="tt('Net Amount')"
+                                                  v-model="transaction.netAmount"/>
+                                </v-col>
                                 <v-col cols="12" :md="6" v-if="transaction.type === TransactionType.Transfer">
                                     <amount-input class="transaction-edit-amount font-weight-bold" color="primary"
                                                   :currency="destinationAccountCurrency"

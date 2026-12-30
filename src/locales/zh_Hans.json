@@ -1252,6 +1252,7 @@
         "transaction time is invalid": "交易时间无效",
         "transaction time zone is invalid": "交易时区无效",
         "transaction amount is invalid": "交易金额无效",
+        "transaction fee amount is invalid": "手续费金额无效",
         "geographic location is invalid": "地理位置无效",
         "no transactions": "没有交易",
         "too many transactions": "交易数量过多",
@@ -3062,5 +3063,12 @@
     "Click to close": "点击关闭",
     "Registration Verification Password": "注册验证密码",
     "Enter the password of the sinifer account to create a new account": "请输入 sinifer 账号的密码以创建新账号",
-    "Registration verification password cannot be blank": "请输入注册验证密码"
+    "Registration verification password cannot be blank": "请输入注册验证密码",
+    "Fee": "手续费",
+    "Net Amount": "实收金额",
+    "Total Fee": "总手续费",
+    "Total Net Amount": "总实收金额",
+    "Monthly fee": "当月手续费",
+    "Monthly net amount": "当月实收金额",
+    "Transaction fee cannot be greater than the transaction amount": "手续费不能大于交易金额"
 }

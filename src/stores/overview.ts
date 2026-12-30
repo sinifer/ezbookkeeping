@@ -175,8 +175,12 @@ export const useOverviewStore = defineStore('overview', () => {
                     valid: false,
                     incomeAmount: BIG_DECIMAL_ZERO,
                     expenseAmount: BIG_DECIMAL_ZERO,
+                    feeAmount: BIG_DECIMAL_ZERO,
+                    netAmount: BIG_DECIMAL_ZERO,
                     incompleteIncomeAmount: false,
-                    incompleteExpenseAmount: false
+                    incompleteExpenseAmount: false,
+                    incompleteFeeAmount: false,
+                    incompleteNetAmount: false
                 }
             } as TransactionOverviewData;
         }
@@ -193,14 +197,20 @@ export const useOverviewStore = defineStore('overview', () => {
 
             let totalIncomeAmount = BIG_DECIMAL_ZERO;
             let totalExpenseAmount = BIG_DECIMAL_ZERO;
+            let totalFeeAmount = BIG_DECIMAL_ZERO;
+            let totalNetAmount = BIG_DECIMAL_ZERO;
             let hasUnCalculatedTotalIncome = false;
             let hasUnCalculatedTotalExpense = false;
+            let hasUnCalculatedTotalFee = false;
+            let hasUnCalculatedTotalNet = false;
 
             if (item.amounts) {
                 for (const amount of item.amounts) {
                     if (amount.currency !== defaultCurrency) {
                         const incomeAmount = exchangeRatesStore.getExchangedAmount(parseBigDecimal(amount.incomeAmount), amount.currency, defaultCurrency);
                         const expenseAmount = exchangeRatesStore.getExchangedAmount(parseBigDecimal(amount.expenseAmount), amount.currency, defaultCurrency);
+                        const feeAmount = exchangeRatesStore.getExchangedAmount(parseBigDecimal(amount.feeAmount || '0'), amount.currency, defaultCurrency);
+                        const netAmount = exchangeRatesStore.getExchangedAmount(parseBigDecimal(amount.netAmount || '0'), amount.currency, defaultCurrency);
 
                         if (incomeAmount) {
                             totalIncomeAmount = totalIncomeAmount.add(incomeAmount.truncate());
@@ -213,9 +223,23 @@ export const useOverviewStore = defineStore('overview', () => {
                         } else {
                             hasUnCalculatedTotalExpense = true;
                         }
+
+                        if (feeAmount) {
+                            totalFeeAmount = totalFeeAmount.add(feeAmount.truncate());
+                        } else {
+                            hasUnCalculatedTotalFee = true;
+                        }
+
+                        if (netAmount) {
+                            totalNetAmount = totalNetAmount.add(netAmount.truncate());
+                        } else {
+                            hasUnCalculatedTotalNet = true;
+                        }
                     } else {
                         totalIncomeAmount = totalIncomeAmount.add(parseBigDecimal(amount.incomeAmount));
                         totalExpenseAmount = totalExpenseAmount.add(parseBigDecimal(amount.expenseAmount));
+                        totalFeeAmount = totalFeeAmount.add(parseBigDecimal(amount.feeAmount || '0'));
+                        totalNetAmount = totalNetAmount.add(parseBigDecimal(amount.netAmount || '0'));
                     }
                 }
             }
@@ -224,8 +248,12 @@ export const useOverviewStore = defineStore('overview', () => {
                 valid: true,
                 incomeAmount: totalIncomeAmount,
                 expenseAmount: totalExpenseAmount,
+                feeAmount: totalFeeAmount,
+                netAmount: totalNetAmount,
                 incompleteIncomeAmount: hasUnCalculatedTotalIncome,
                 incompleteExpenseAmount: hasUnCalculatedTotalExpense,
+                incompleteFeeAmount: hasUnCalculatedTotalFee,
+                incompleteNetAmount: hasUnCalculatedTotalNet,
                 amounts: item.amounts || []
             };
         });

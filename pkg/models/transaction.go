@@ -134,6 +134,7 @@ type Transaction struct {
 	TransactionTime      int64             `xorm:"UNIQUE(UQE_transaction_uid_time) INDEX(IDX_transaction_uid_deleted_time) INDEX(IDX_transaction_uid_deleted_type_time) INDEX(IDX_transaction_uid_deleted_type_account_id_time) INDEX(IDX_transaction_uid_deleted_category_id_time) INDEX(IDX_transaction_uid_deleted_account_id_time) NOT NULL"`
 	TimezoneUtcOffset    int16             `xorm:"NOT NULL"`
 	Amount               int64             `xorm:"NOT NULL"`
+	FeeAmount            int64             `xorm:"NOT NULL DEFAULT 0"`
 	RelatedId            int64             `xorm:"NOT NULL"`
 	RelatedAccountId     int64             `xorm:"NOT NULL"`
 	RelatedAccountAmount int64             `xorm:"NOT NULL"`
@@ -170,6 +171,7 @@ type TransactionCreateRequest struct {
 	SourceAccountId      int64                          `json:"sourceAccountId,string" binding:"required,min=1"`
 	DestinationAccountId int64                          `json:"destinationAccountId,string" binding:"min=0"`
 	SourceAmount         int64                          `json:"sourceAmount" binding:"validTransactionAmount"`
+	FeeAmount            int64                          `json:"feeAmount" binding:"min=0"`
 	DestinationAmount    int64                          `json:"destinationAmount" binding:"validTransactionAmount"`
 	HideAmount           bool                           `json:"hideAmount"`
 	TagIds               []string                       `json:"tagIds"`
@@ -189,6 +191,7 @@ type TransactionModifyRequest struct {
 	SourceAccountId      int64                          `json:"sourceAccountId,string" binding:"required,min=1"`
 	DestinationAccountId int64                          `json:"destinationAccountId,string" binding:"min=0"`
 	SourceAmount         int64                          `json:"sourceAmount" binding:"validTransactionAmount"`
+	FeeAmount            int64                          `json:"feeAmount" binding:"min=0"`
 	DestinationAmount    int64                          `json:"destinationAmount" binding:"validTransactionAmount"`
 	HideAmount           bool                           `json:"hideAmount"`
 	TagIds               []string                       `json:"tagIds"`
@@ -199,7 +202,7 @@ type TransactionModifyRequest struct {
 
 // TransactionCreateBatchRequest represents all parameters of transaction creation batch request
 type TransactionCreateBatchRequest struct {
-	Transactions    []*TransactionCreateRequest `json:"transactions"`
+	Transactions []*TransactionCreateRequest `json:"transactions"`
 }
 
 // TransactionImportRequest represents all parameters of transaction import request
@@ -436,6 +439,8 @@ type TransactionInfoResponse struct {
 	DestinationAccountId int64                                    `json:"destinationAccountId,string,omitempty"`
 	DestinationAccount   *AccountInfoResponse                     `json:"destinationAccount,omitempty"`
 	SourceAmount         int64                                    `json:"sourceAmount"`
+	FeeAmount            int64                                    `json:"feeAmount"`
+	NetAmount            int64                                    `json:"netAmount"`
 	DestinationAmount    *int64                                   `json:"destinationAmount,omitempty"`
 	HideAmount           bool                                     `json:"hideAmount"`
 	TagIds               []string                                 `json:"tagIds"`
@@ -510,6 +515,8 @@ type TransactionStatisticResponseItem struct {
 	RelatedAccountId   int64                         `json:"relatedAccountId,string,omitempty"`
 	RelatedAccountType TransactionRelatedAccountType `json:"relatedAccountType,omitempty"`
 	TotalAmount        string                        `json:"amount"`
+	FeeAmount          string                        `json:"feeAmount"`
+	NetAmount          string                        `json:"netAmount"`
 }
 
 // TransactionStatisticTrendsResponseItem represents the data within each statistic interval
@@ -559,6 +566,8 @@ type TransactionAmountsResponseItemAmountInfo struct {
 	Currency      string `json:"currency"`
 	IncomeAmount  string `json:"incomeAmount"`
 	ExpenseAmount string `json:"expenseAmount"`
+	FeeAmount     string `json:"feeAmount"`
+	NetAmount     string `json:"netAmount"`
 }
 
 // TransactionTotalAmount represents an aggregated transaction amount
@@ -568,6 +577,8 @@ type TransactionTotalAmount struct {
 	AccountId        int64
 	RelatedAccountId int64
 	Amount           *big.Int
+	FeeAmount        *big.Int
+	NetAmount        *big.Int
 }
 
 // TransactionAmountsAndCurrency represents income and expense amounts with currency
@@ -575,6 +586,8 @@ type TransactionAmountsAndCurrency struct {
 	Currency      string
 	IncomeAmount  *big.Int
 	ExpenseAmount *big.Int
+	FeeAmount     *big.Int
+	NetAmount     *big.Int
 }
 
 // ParseTransactionTagFilter parses transaction tag filter from string
@@ -652,6 +665,7 @@ func (t *Transaction) ToTransactionInfoResponse(tagIds []int64, editable bool) *
 
 	sourceAccountId := t.AccountId
 	sourceAmount := t.Amount
+	netAmount := t.Amount - t.FeeAmount
 
 	destinationAccountId := int64(0)
 	var destinationAmount *int64
@@ -662,6 +676,7 @@ func (t *Transaction) ToTransactionInfoResponse(tagIds []int64, editable bool) *
 	} else if t.Type == TRANSACTION_DB_TYPE_TRANSFER_IN {
 		sourceAccountId = t.RelatedAccountId
 		sourceAmount = t.RelatedAccountAmount
+		netAmount = sourceAmount
 
 		destinationAccountId = t.AccountId
 		destinationAmount = &t.Amount
@@ -686,6 +701,8 @@ func (t *Transaction) ToTransactionInfoResponse(tagIds []int64, editable bool) *
 		SourceAccountId:      sourceAccountId,
 		DestinationAccountId: destinationAccountId,
 		SourceAmount:         sourceAmount,
+		FeeAmount:            t.FeeAmount,
+		NetAmount:            netAmount,
 		DestinationAmount:    destinationAmount,
 		HideAmount:           t.HideAmount,
 		TagIds:               utils.Int64ArrayToStringArray(tagIds),

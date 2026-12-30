@@ -213,6 +213,22 @@
                             <v-skeleton-loader class="skeleton-no-margin ms-3 mb-2"
                                                width="120px" type="text" :loading="true"
                                                v-else-if="initing"></v-skeleton-loader>
+                            <span class="statistics-subtitle ms-3">{{ tt('Total Fee') }}</span>
+                            <span class="statistics-overview-amount ms-3"
+                                  v-if="!initing && categoricalOverviewAnalysisData && categoricalOverviewAnalysisData.items && categoricalOverviewAnalysisData.items.length">
+                                {{ getDisplayAmount(categoricalOverviewAnalysisData.totalFee, defaultCurrency) }}
+                            </span>
+                            <v-skeleton-loader class="skeleton-no-margin ms-3 mb-2"
+                                               width="120px" type="text" :loading="true"
+                                               v-else-if="initing"></v-skeleton-loader>
+                            <span class="statistics-subtitle ms-3">{{ tt('Total Net Amount') }}</span>
+                            <span class="statistics-overview-amount ms-3 text-income"
+                                  v-if="!initing && categoricalOverviewAnalysisData && categoricalOverviewAnalysisData.items && categoricalOverviewAnalysisData.items.length">
+                                {{ getDisplayAmount(categoricalOverviewAnalysisData.totalNet, defaultCurrency) }}
+                            </span>
+                            <v-skeleton-loader class="skeleton-no-margin ms-3 mb-2"
+                                               width="120px" type="text" :loading="true"
+                                               v-else-if="initing"></v-skeleton-loader>
                         </v-card-text>
 
                         <v-card-text class="statistics-overview-title pt-0" :class="{ 'disabled': loading }"

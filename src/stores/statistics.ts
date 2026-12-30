@@ -280,6 +280,8 @@ export const useStatisticsStore = defineStore('statistics', () => {
 
         let totalIncome: BigDecimal = BIG_DECIMAL_ZERO;
         let totalExpense: BigDecimal = BIG_DECIMAL_ZERO;
+        let totalFee: BigDecimal = BIG_DECIMAL_ZERO;
+        let totalNet: BigDecimal = BIG_DECIMAL_ZERO;
 
         for (const item of transactionCategoryStatisticsDataWithCategoryAndAccountInfo.value.items) {
             if (!item.primaryAccount || !item.account || !item.primaryCategory || !item.category) {
@@ -304,6 +306,14 @@ export const useStatisticsStore = defineStore('statistics', () => {
 
             if (item.category.type === CategoryType.Income) {
                 totalIncome = totalIncome.add(item.amountInDefaultCurrency);
+
+                if (isBigDecimal(item.feeAmountInDefaultCurrency)) {
+                    totalFee = totalFee.add(item.feeAmountInDefaultCurrency);
+                }
+
+                if (isBigDecimal(item.netAmountInDefaultCurrency)) {
+                    totalNet = totalNet.add(item.netAmountInDefaultCurrency);
+                }
             } else if (item.category.type === CategoryType.Expense) {
                 totalExpense = totalExpense.add(item.amountInDefaultCurrency);
             }
@@ -535,6 +545,8 @@ export const useStatisticsStore = defineStore('statistics', () => {
         return {
             totalIncome: totalIncome,
             totalExpense: totalExpense,
+            totalFee: totalFee,
+            totalNet: totalNet,
             items: allDataItems
         };
     });
@@ -1141,7 +1153,11 @@ export const useStatisticsStore = defineStore('statistics', () => {
                 relatedAccountId: dataItem.relatedAccountId,
                 relatedAccountType: dataItem.relatedAccountType,
                 amount: dataItem.amount,
-                amountInDefaultCurrency: null
+                feeAmount: dataItem.feeAmount || '0',
+                netAmount: dataItem.netAmount || '0',
+                amountInDefaultCurrency: null,
+                feeAmountInDefaultCurrency: null,
+                netAmountInDefaultCurrency: null
             };
 
             if (item.accountId) {
@@ -1176,14 +1192,28 @@ export const useStatisticsStore = defineStore('statistics', () => {
 
             if (item.account && item.account.currency !== defaultCurrency) {
                 const amount = exchangeRatesStore.getExchangedAmount(parseBigDecimal(item.amount), item.account.currency, defaultCurrency);
+                const feeAmount = exchangeRatesStore.getExchangedAmount(parseBigDecimal(item.feeAmount), item.account.currency, defaultCurrency);
+                const netAmount = exchangeRatesStore.getExchangedAmount(parseBigDecimal(item.netAmount), item.account.currency, defaultCurrency);
 
                 if (amount) {
                     item.amountInDefaultCurrency = amount.truncate();
                 }
+
+                if (feeAmount) {
+                    item.feeAmountInDefaultCurrency = feeAmount.truncate();
+                }
+
+                if (netAmount) {
+                    item.netAmountInDefaultCurrency = netAmount.truncate();
+                }
             } else if (item.account && item.account.currency === defaultCurrency) {
                 item.amountInDefaultCurrency = parseBigDecimal(item.amount);
+                item.feeAmountInDefaultCurrency = parseBigDecimal(item.feeAmount);
+                item.netAmountInDefaultCurrency = parseBigDecimal(item.netAmount);
             } else {
                 item.amountInDefaultCurrency = null;
+                item.feeAmountInDefaultCurrency = null;
+                item.netAmountInDefaultCurrency = null;
             }
 
             finalItems.push(item);

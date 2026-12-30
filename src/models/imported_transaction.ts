@@ -65,6 +65,7 @@ export class ImportTransaction implements ImportTransactionResponse {
             sourceAccountId: this.sourceAccountId,
             destinationAccountId: this.type === TransactionType.Transfer ? this.destinationAccountId : '0',
             sourceAmount: this.sourceAmount,
+            feeAmount: 0,
             destinationAmount: this.type === TransactionType.Transfer ? this.destinationAmount : 0,
             hideAmount: false,
             tagIds: this.tagIds,

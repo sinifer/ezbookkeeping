@@ -202,6 +202,12 @@
                                         <span class="text-expense">
                                             {{ getDisplayMonthTotalAmount(transactionMonthList, '-')?.expense }}
                                         </span>
+                                        <span class="text-medium-emphasis">
+                                            {{ getDisplayMonthTotalAmount(transactionMonthList, '')?.fee }}
+                                        </span>
+                                        <span class="text-medium-emphasis">
+                                            {{ getDisplayMonthTotalAmount(transactionMonthList, '')?.net }}
+                                        </span>
                                     </small>
                                     <f7-icon class="combination-list-chevron-icon" :f7="transactionMonthList.opened ? 'chevron_up' : 'chevron_down'"></f7-icon>
                                 </template>
@@ -275,6 +281,10 @@
                                                          :aria-label="tt('Transaction Pictures')" role="img"
                                                          v-if="showPictureIndicatorInTransactionListPage && transaction.pictures?.length"/>
                                                 <span>{{ transaction.comment }}</span>
+                                            </div>
+                                            <div class="transaction-fee-net text-body-small" v-if="transaction.type === TransactionType.Income && transaction.sourceAccount">
+                                                <span>{{ tt('Fee') }}: {{ getDisplayFeeAmount(transaction) }}</span>
+                                                <span class="margin-inline-start-half">{{ tt('Net Amount') }}: {{ getDisplayNetAmount(transaction) }}</span>
                                             </div>
                                         </div>
                                         <div class="item-footer">
@@ -784,6 +794,8 @@ const {
     getDisplayLongYearMonth,
     getDisplayTimezone,
     getDisplayAmount,
+    getDisplayFeeAmount,
+    getDisplayNetAmount,
     getTransactionTypeName,
     getTransactionPictureUrl
 } = useTransactionListPageBase();
@@ -840,16 +852,24 @@ const transactions = computed<TransactionMonthList[]>(() => {
                     transactionCount: transactions.length,
                     income: BIG_DECIMAL_ZERO,
                     expense: BIG_DECIMAL_ZERO,
+                    fee: BIG_DECIMAL_ZERO,
+                    net: BIG_DECIMAL_ZERO,
                     incompleteIncome: false,
-                    incompleteExpense: false
+                    incompleteExpense: false,
+                    incompleteFee: false,
+                    incompleteNet: false
                 },
                 inflowOutflowDailyTotalAmounts: {},
                 incomeExpenseTotalAmount: {
                     transactionCount: transactions.length,
                     income: BIG_DECIMAL_ZERO,
                     expense: BIG_DECIMAL_ZERO,
+                    fee: BIG_DECIMAL_ZERO,
+                    net: BIG_DECIMAL_ZERO,
                     incompleteIncome: false,
-                    incompleteExpense: false
+                    incompleteExpense: false,
+                    incompleteFee: false,
+                    incompleteNet: false
                 },
                 incomeExpenseDailyTotalAmounts: {}
             };

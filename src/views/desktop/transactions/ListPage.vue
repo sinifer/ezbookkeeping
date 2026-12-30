@@ -194,6 +194,26 @@
                                             <span>{{ currentMonthTotalAmount.expenseInDefaultCurrency }}</span>
                                         </v-tooltip>
                                     </span>
+                                    <span class="text-body-large ms-3">{{ tt('Total Fee') }}</span>
+                                    <span class="text-body-large ms-2" v-if="loading">
+                                        <v-skeleton-loader type="text" style="width: 60px" :loading="true"></v-skeleton-loader>
+                                    </span>
+                                    <span class="text-body-large text-medium-emphasis ms-2" v-else-if="!loading">
+                                        {{ currentMonthTotalAmount.fee }}
+                                        <v-tooltip activator="parent" v-if="!currentMonthTotalAmount.feeIsZero && currentMonthTotalAmount.feeInDefaultCurrency !== currentMonthTotalAmount.fee">
+                                            <span>{{ currentMonthTotalAmount.feeInDefaultCurrency }}</span>
+                                        </v-tooltip>
+                                    </span>
+                                    <span class="text-body-large ms-3">{{ tt('Total Net Amount') }}</span>
+                                    <span class="text-body-large ms-2" v-if="loading">
+                                        <v-skeleton-loader type="text" style="width: 60px" :loading="true"></v-skeleton-loader>
+                                    </span>
+                                    <span class="text-body-large text-income ms-2" v-else-if="!loading">
+                                        {{ currentMonthTotalAmount.net }}
+                                        <v-tooltip activator="parent" v-if="!currentMonthTotalAmount.netIsZero && currentMonthTotalAmount.netInDefaultCurrency !== currentMonthTotalAmount.net">
+                                            <span>{{ currentMonthTotalAmount.netInDefaultCurrency }}</span>
+                                        </v-tooltip>
+                                    </span>
                                 </div>
                             </div>
                         </v-card-text>
@@ -400,6 +420,8 @@
                                         </v-list>
                                     </v-menu>
                                 </th>
+                                <th class="transaction-table-column-fee text-no-wrap">{{ tt('Fee') }}</th>
+                                <th class="transaction-table-column-net-amount text-no-wrap">{{ tt('Net Amount') }}</th>
                                 <th class="transaction-table-column-account text-no-wrap">
                                     <v-menu ref="accountFilterMenu" class="transaction-account-menu"
                                             eager location="bottom" max-height="500"
@@ -541,7 +563,7 @@
 
                             <tbody v-if="loading && (!transactions || !transactions.length || transactions.length < 1)">
                             <tr :key="itemIdx" v-for="itemIdx in skeletonData">
-                                <td class="px-0" :colspan="showTagInTransactionListPage ? 6 : 5">
+                                <td class="px-0" :colspan="showTagInTransactionListPage ? 8 : 7">
                                     <v-skeleton-loader type="text" :loading="true"></v-skeleton-loader>
                                 </td>
                             </tr>
@@ -549,7 +571,7 @@
 
                             <tbody v-if="!loading && (!transactions || !transactions.length || transactions.length < 1)">
                             <tr>
-                                <td :colspan="showTagInTransactionListPage ? 6 : 5">{{ tt('No transaction data') }}</td>
+                                <td :colspan="showTagInTransactionListPage ? 8 : 7">{{ tt('No transaction data') }}</td>
                             </tr>
                             </tbody>
 
@@ -558,7 +580,7 @@
                                    v-for="(transaction, idx) in transactions">
                                 <tr class="transaction-list-row-date no-hover text-body-small"
                                     v-if="pageType === TransactionListPageType.List.type && (idx === 0 || (idx > 0 && (transaction.gregorianCalendarYearDashMonthDashDay !== transactions[idx - 1]!.gregorianCalendarYearDashMonthDashDay)))">
-                                    <td :colspan="showTagInTransactionListPage ? 6 : 5" class="font-weight-bold">
+                                    <td :colspan="showTagInTransactionListPage ? 8 : 7" class="font-weight-bold">
                                         <div class="d-flex align-center">
                                             <span>{{ getDisplayLongDate(transaction) }}</span>
                                             <v-chip class="ms-1" color="default" size="x-small"
@@ -602,6 +624,14 @@
                                                 {{ getDisplayAmount(transaction, true) }}
                                             </v-tooltip>
                                         </div>
+                                    </td>
+                                    <td class="transaction-table-column-fee" :class="{ 'text-medium-emphasis': transaction.type !== TransactionType.Income }">
+                                        <span v-if="transaction.sourceAccount">{{ getDisplayFeeAmount(transaction) }}</span>
+                                        <span v-else>-</span>
+                                    </td>
+                                    <td class="transaction-table-column-net-amount" :class="{ 'text-medium-emphasis': transaction.type !== TransactionType.Income, 'text-income': transaction.type === TransactionType.Income }">
+                                        <span v-if="transaction.sourceAccount">{{ getDisplayNetAmount(transaction) }}</span>
+                                        <span v-else>-</span>
                                     </td>
                                     <td class="transaction-table-column-account">
                                         <div class="d-flex align-center">
@@ -919,6 +949,8 @@ const {
     getDisplayTimeInDefaultTimezone,
     getDisplayAmount,
     getDisplayAmountCurrency,
+    getDisplayFeeAmount,
+    getDisplayNetAmount,
     getTransactionTypeName,
     getTransactionPictureUrl
 } = useTransactionListPageBase();

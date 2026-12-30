@@ -29,6 +29,20 @@
                     <span>{{ transactionOverview?.thisMonth ? getDisplayIncomeAmount(transactionOverview.thisMonth) : '-' }}</span>
                 </small>
             </p>
+            <p class="no-margin">
+                <small class="home-summary-misc" v-if="loading">Monthly fee 0.00 USD</small>
+                <small class="home-summary-misc" v-else>
+                    <span>{{ tt('Monthly fee') }}</span>
+                    <span>{{ transactionOverview?.thisMonth ? getDisplayFeeAmount(transactionOverview.thisMonth) : '-' }}</span>
+                </small>
+            </p>
+            <p class="no-margin">
+                <small class="home-summary-misc" v-if="loading">Monthly net amount 0.00 USD</small>
+                <small class="home-summary-misc" v-else>
+                    <span>{{ tt('Monthly net amount') }}</span>
+                    <span>{{ transactionOverview?.thisMonth ? getDisplayNetAmount(transactionOverview.thisMonth) : '-' }}</span>
+                </small>
+            </p>
         </f7-card-header>
     </f7-card>
 </template>
@@ -97,6 +111,8 @@ const {
     displayDateRange,
     transactionOverview,
     getDisplayIncomeAmount,
-    getDisplayExpenseAmount
+    getDisplayExpenseAmount,
+    getDisplayFeeAmount,
+    getDisplayNetAmount
 } = usePeriodStatisticsWidgetBase({});
 </script>

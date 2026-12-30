@@ -28,6 +28,14 @@
                         <small v-if="loading">0.00 USD</small>
                         <small v-else-if="getOverviewItem(period.dateRange.type)?.valid">{{ getDisplayExpenseAmount(getOverviewItem(period.dateRange.type)!) }}</small>
                     </div>
+                    <div class="text-align-right">
+                        <small v-if="loading">0.00 USD</small>
+                        <small v-else-if="getOverviewItem(period.dateRange.type)?.valid">{{ tt('Fee') }} {{ getDisplayFeeAmount(getOverviewItem(period.dateRange.type)!) }}</small>
+                    </div>
+                    <div class="text-align-right">
+                        <small v-if="loading">0.00 USD</small>
+                        <small v-else-if="getOverviewItem(period.dateRange.type)?.valid">{{ tt('Net Amount') }} {{ getDisplayNetAmount(getOverviewItem(period.dateRange.type)!) }}</small>
+                    </div>
                 </div>
             </template>
         </f7-list-item>
@@ -56,7 +64,9 @@ const {
     getOverviewItem,
     getDisplayDateTime,
     getDisplayIncomeAmount,
-    getDisplayExpenseAmount
+    getDisplayExpenseAmount,
+    getDisplayFeeAmount,
+    getDisplayNetAmount
 } = usePeriodStatisticsWidgetBase({});
 
 const periods = [

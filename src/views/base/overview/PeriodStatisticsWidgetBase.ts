@@ -80,10 +80,14 @@ export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidge
 
     const currentIncomeAmount = computed<BigDecimal>(() => currentOverviewItem.value?.incomeAmount ?? BIG_DECIMAL_ZERO);
     const currentExpenseAmount = computed<BigDecimal>(() => currentOverviewItem.value?.expenseAmount ?? BIG_DECIMAL_ZERO);
+    const currentFeeAmount = computed<BigDecimal>(() => currentOverviewItem.value?.feeAmount ?? BIG_DECIMAL_ZERO);
+    const currentNetAmount = computed<BigDecimal>(() => currentOverviewItem.value?.netAmount ?? BIG_DECIMAL_ZERO);
     const currentNetIncomeAmount = computed<BigDecimal>(() => currentIncomeAmount.value.subtract(currentExpenseAmount.value));
 
     const currentDisplayIncomeAmount = computed<string>(() => currentOverviewItem.value?.valid ? getDisplayIncomeAmount(currentOverviewItem.value) : '');
     const currentDisplayExpenseAmount = computed<string>(() => currentOverviewItem.value?.valid ? getDisplayExpenseAmount(currentOverviewItem.value) : '');
+    const currentDisplayFeeAmount = computed<string>(() => currentOverviewItem.value?.valid ? getDisplayFeeAmount(currentOverviewItem.value) : '');
+    const currentDisplayNetAmount = computed<string>(() => currentOverviewItem.value?.valid ? getDisplayNetAmount(currentOverviewItem.value) : '');
     const currentDisplayNetIncomeAmount = computed<string>(() => {
         if (!currentOverviewItem.value?.valid) {
             return '';
@@ -163,6 +167,14 @@ export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidge
         return getDisplayAmount(category.expenseAmount, category.incompleteExpenseAmount);
     }
 
+    function getDisplayFeeAmount(category: TransactionOverviewDataItem): string {
+        return getDisplayAmount(category.feeAmount, category.incompleteFeeAmount);
+    }
+
+    function getDisplayNetAmount(category: TransactionOverviewDataItem): string {
+        return getDisplayAmount(category.netAmount, category.incompleteNetAmount);
+    }
+
     return {
         // computed states
         showAmountInHomePage,
@@ -174,9 +186,13 @@ export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidge
         currentDisplayDateTime,
         currentIncomeAmount,
         currentExpenseAmount,
+        currentFeeAmount,
+        currentNetAmount,
         currentNetIncomeAmount,
         currentDisplayIncomeAmount,
         currentDisplayExpenseAmount,
+        currentDisplayFeeAmount,
+        currentDisplayNetAmount,
         currentDisplayNetIncomeAmount,
         currentDisplaySavingsRate,
         currentDetailsUrl,
@@ -185,6 +201,8 @@ export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidge
         getDisplayDateTime,
         getDisplayAmount,
         getDisplayIncomeAmount,
-        getDisplayExpenseAmount
+        getDisplayExpenseAmount,
+        getDisplayFeeAmount,
+        getDisplayNetAmount
     };
 }

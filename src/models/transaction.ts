@@ -25,6 +25,8 @@ export class Transaction implements TransactionInfoResponse {
     public sourceAccountId: string;
     public destinationAccountId: string;
     public sourceAmount: number;
+    public feeAmount: number;
+    public netAmount: number;
     public destinationAmount: number;
     public hideAmount: boolean;
     public tagIds: string[];
@@ -43,7 +45,7 @@ export class Transaction implements TransactionInfoResponse {
     private _gregorianCalendarDayOfMonth?: number = undefined; // only for displaying transaction in transaction list
     private _displayDayOfWeek?: WeekDay = undefined; // only for displaying transaction in transaction list
 
-    protected constructor(id: string, timeSequenceId: string, type: number, categoryId: string, time: number, timeZone: string | undefined, utcOffset: number, sourceAccountId: string, destinationAccountId: string, sourceAmount: number, destinationAmount: number, hideAmount: boolean, tagIds: string[], comment: string, editable: boolean) {
+    protected constructor(id: string, timeSequenceId: string, type: number, categoryId: string, time: number, timeZone: string | undefined, utcOffset: number, sourceAccountId: string, destinationAccountId: string, sourceAmount: number, destinationAmount: number, hideAmount: boolean, tagIds: string[], comment: string, editable: boolean, feeAmount: number = 0, netAmount: number = 0) {
         this.id = id;
         this.timeSequenceId = timeSequenceId;
         this.type = type;
@@ -53,6 +55,8 @@ export class Transaction implements TransactionInfoResponse {
         this.sourceAccountId = sourceAccountId;
         this.destinationAccountId = destinationAccountId;
         this.sourceAmount = sourceAmount;
+        this.feeAmount = feeAmount;
+        this.netAmount = netAmount;
         this.destinationAmount = destinationAmount;
         this.hideAmount = hideAmount;
         this.tagIds = tagIds;
@@ -239,6 +243,7 @@ export class Transaction implements TransactionInfoResponse {
             sourceAccountId: this.sourceAccountId,
             destinationAccountId: this.type === TransactionType.Transfer ? this.destinationAccountId : '0',
             sourceAmount: this.sourceAmount,
+            feeAmount: this.type === TransactionType.Income ? this.feeAmount : 0,
             destinationAmount: this.type === TransactionType.Transfer ? this.destinationAmount : 0,
             hideAmount: this.hideAmount,
             tagIds: this.tagIds,
@@ -265,6 +270,7 @@ export class Transaction implements TransactionInfoResponse {
             sourceAccountId: this.sourceAccountId,
             destinationAccountId: this.type === TransactionType.Transfer ? this.destinationAccountId : '0',
             sourceAmount: this.sourceAmount,
+            feeAmount: this.type === TransactionType.Income ? this.feeAmount : 0,
             destinationAmount: this.type === TransactionType.Transfer ? this.destinationAmount : 0,
             hideAmount: this.hideAmount,
             tagIds: this.tagIds,
@@ -286,6 +292,7 @@ export class Transaction implements TransactionInfoResponse {
             categoryId: this.getCategoryId(),
             sourceAccountId: this.sourceAccountId,
             sourceAmount: this.sourceAmount,
+            feeAmount: this.feeAmount,
             destinationAccountId: this.type === TransactionType.Transfer ? this.destinationAccountId : '0',
             destinationAmount: this.type === TransactionType.Transfer ? this.destinationAmount : 0,
             hideAmount: this.hideAmount,
@@ -311,7 +318,9 @@ export class Transaction implements TransactionInfoResponse {
             false, // hideAmount
             [], // tagIds
             '', // comment
-            true // editable
+            true, // editable
+            0, // feeAmount
+            0 // netAmount
         );
     }
 
@@ -331,7 +340,9 @@ export class Transaction implements TransactionInfoResponse {
             transactionResponse.hideAmount,
             transactionResponse.tagIds,
             transactionResponse.comment,
-            transactionResponse.editable
+            transactionResponse.editable,
+            transactionResponse.feeAmount ?? 0,
+            transactionResponse.netAmount ?? (transactionResponse.sourceAmount - (transactionResponse.feeAmount ?? 0))
         );
 
         if (transactionResponse.category) {
@@ -403,7 +414,9 @@ export class Transaction implements TransactionInfoResponse {
             transactionDraft.hideAmount ?? false, // hideAmount
             transactionDraft.tagIds ?? [], // tagIds
             transactionDraft.comment ?? '', // comment
-            true // editable
+            true, // editable
+            transactionDraft.feeAmount ?? 0, // feeAmount
+            (transactionDraft.sourceAmount ?? 0) - (transactionDraft.feeAmount ?? 0) // netAmount
         );
 
         if (transactionDraft.pictures) {
@@ -517,6 +530,7 @@ export interface TransactionDraft {
     readonly categoryId?: string;
     readonly sourceAccountId?: string;
     readonly sourceAmount?: number;
+    readonly feeAmount?: number;
     readonly destinationAccountId?: string;
     readonly destinationAmount?: number;
     readonly hideAmount?: boolean;
@@ -538,6 +552,7 @@ export interface TransactionCreateRequest {
     readonly sourceAccountId: string;
     readonly destinationAccountId: string;
     readonly sourceAmount: number;
+    readonly feeAmount: number;
     readonly destinationAmount: number;
     readonly hideAmount: boolean;
     readonly tagIds: string[];
@@ -556,6 +571,7 @@ export interface TransactionModifyRequest {
     readonly sourceAccountId: string;
     readonly destinationAccountId: string;
     readonly sourceAmount: number;
+    readonly feeAmount: number;
     readonly destinationAmount: number;
     readonly hideAmount: boolean;
     readonly tagIds: string[];
@@ -676,6 +692,8 @@ export interface TransactionInfoResponse {
     readonly destinationAccountId: string;
     readonly destinationAccount?: AccountInfoResponse;
     readonly sourceAmount: number;
+    readonly feeAmount: number;
+    readonly netAmount: number;
     readonly destinationAmount: number;
     readonly hideAmount: boolean;
     readonly tagIds: string[];
@@ -862,6 +880,8 @@ export interface TransactionStatisticResponseItem {
     readonly relatedAccountId?: string;
     readonly relatedAccountType?: number;
     readonly amount: string;
+    readonly feeAmount?: string;
+    readonly netAmount?: string;
 }
 
 export interface TransactionStatisticTrendsResponseItem {
@@ -906,6 +926,8 @@ export interface TransactionStatisticResponseItemWithInfo extends TransactionSta
     accountId: string;
     relatedAccountId?: string;
     amount: string;
+    feeAmount: string;
+    netAmount: string;
     account?: Account;
     primaryAccount?: Account;
     relatedAccount?: Account;
@@ -914,6 +936,8 @@ export interface TransactionStatisticResponseItemWithInfo extends TransactionSta
     category?: TransactionCategory;
     primaryCategory?: TransactionCategory;
     amountInDefaultCurrency: BigDecimal | null;
+    feeAmountInDefaultCurrency: BigDecimal | null;
+    netAmountInDefaultCurrency: BigDecimal | null;
 }
 
 export interface TransactionStatisticResponseWithInfo {
@@ -952,6 +976,8 @@ export interface TransactionStatisticDataItemBase extends SortableTransactionSta
 export interface TransactionCategoricalOverviewAnalysisData {
     readonly totalIncome: BigDecimal;
     readonly totalExpense: BigDecimal;
+    readonly totalFee: BigDecimal;
+    readonly totalNet: BigDecimal;
     readonly items: TransactionCategoricalOverviewAnalysisDataItem[];
 }
 
@@ -1061,6 +1087,8 @@ export interface TransactionAmountsResponseItemAmountInfo {
     readonly currency: string;
     readonly incomeAmount: string;
     readonly expenseAmount: string;
+    readonly feeAmount: string;
+    readonly netAmount: string;
 }
 
 export interface TransactionDailyAmountsRequest {
@@ -1091,8 +1119,12 @@ export interface TransactionOverviewDataItem {
     readonly valid: boolean;
     readonly incomeAmount: BigDecimal;
     readonly expenseAmount: BigDecimal;
+    readonly feeAmount: BigDecimal;
+    readonly netAmount: BigDecimal;
     readonly incompleteIncomeAmount: boolean;
     readonly incompleteExpenseAmount: boolean;
+    readonly incompleteFeeAmount: boolean;
+    readonly incompleteNetAmount: boolean;
     readonly amounts?: TransactionAmountsResponseItemAmountInfo[];
 }
 
