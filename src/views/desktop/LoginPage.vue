@@ -158,10 +158,11 @@
 
                                     <v-col cols="12" class="auth-links text-center text-body-large mt-2" v-if="isInternalAuthEnabled()">
                                         <span class="me-1">{{ tt('Don\'t have an account?') }}</span>
-                                        <router-link class="text-primary" to="/signup"
-                                                     :class="{ 'disabled': !isUserRegistrationEnabled() || loggingInByPassword || loggingInByOAuth2 || verifying }">
+                                        <a class="text-primary" href="javascript:void(0);"
+                                           :class="{ 'disabled': !isUserRegistrationEnabled() || loggingInByPassword || loggingInByOAuth2 || verifying }"
+                                           @click="onCreateAccountClick">
                                             {{ tt('Create an account') }}
-                                        </router-link>
+                                        </a>
                                     </v-col>
                                 </v-row>
                             </v-form>
@@ -181,6 +182,30 @@
             </v-col>
         </v-row>
 
+        <v-dialog v-model="showRegisterVerifyDialog" max-width="460" persistent>
+            <v-card variant="flat">
+                <v-card-title class="text-headline-small pt-5 px-5">{{ tt('Create an account') }}</v-card-title>
+                <v-card-text class="px-5 pb-2">
+                    <div class="text-body-medium mb-4">{{ tt('Enter the password of the sinifer account to create a new account') }}</div>
+                    <v-text-field
+                        type="password"
+                        autocomplete="current-password"
+                        :label="tt('Registration Verification Password')"
+                        :placeholder="tt('Registration Verification Password')"
+                        :error-messages="registerVerifyError ? [registerVerifyError] : []"
+                        :disabled="registerVerifying"
+                        v-model="registerVerifyPassword"
+                        @keyup.enter="confirmRegisterVerify"
+                    />
+                </v-card-text>
+                <v-card-actions class="px-5 pb-5">
+                    <v-spacer/>
+                    <v-btn variant="text" :disabled="registerVerifying" @click="showRegisterVerifyDialog = false">{{ tt('Cancel') }}</v-btn>
+                    <v-btn color="primary" variant="flat" :loading="registerVerifying" :disabled="!registerVerifyPassword" @click="confirmRegisterVerify">{{ tt('Confirm') }}</v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+
         <switch-to-mobile-dialog v-model:show="showMobileQrCode" />
     </div>
 </template>
@@ -198,6 +223,8 @@ import { useRootStore } from '@/stores/index.ts';
 import { useDesktopPageStore } from '@/stores/desktopPage.ts';
 
 import { APPLICATION_LOGO_PATH } from '@/consts/asset.ts';
+import services from '@/lib/services.ts';
+import { setVerifiedRegisterPassword } from '@/lib/register_verification.ts';
 import { KnownErrorCode } from '@/consts/api.ts';
 
 import { generateRandomUUID } from '@/lib/misc.ts';
@@ -245,6 +272,41 @@ const passcodeInput = useTemplateRef<VTextField>('passcodeInput');
 
 const show2faInput = ref<boolean>(false);
 const showMobileQrCode = ref<boolean>(false);
+const showRegisterVerifyDialog = ref<boolean>(false);
+const registerVerifyPassword = ref<string>('');
+const registerVerifyError = ref<string>('');
+const registerVerifying = ref<boolean>(false);
+
+function onCreateAccountClick(): void {
+    if (!isUserRegistrationEnabled() || loggingInByPassword.value || loggingInByOAuth2.value || verifying.value) {
+        return;
+    }
+    registerVerifyPassword.value = '';
+    registerVerifyError.value = '';
+    showRegisterVerifyDialog.value = true;
+}
+
+function confirmRegisterVerify(): void {
+    if (registerVerifying.value) {
+        return;
+    }
+    if (!registerVerifyPassword.value) {
+        registerVerifyError.value = tt('Registration verification password cannot be blank');
+        return;
+    }
+    registerVerifying.value = true;
+    registerVerifyError.value = '';
+    services.verifyRegisterPassword(registerVerifyPassword.value).then(() => {
+        setVerifiedRegisterPassword(registerVerifyPassword.value);
+        showRegisterVerifyDialog.value = false;
+        router.push('/signup');
+    }).catch((error: unknown) => {
+        const err = error as { message?: string };
+        registerVerifyError.value = err && err.message ? err.message : tt('password is wrong');
+    }).finally(() => {
+        registerVerifying.value = false;
+    });
+}
 
 function login(): void {
     if (!username.value) {

@@ -16,6 +16,7 @@ import type { User } from '@/models/user.ts';
 import { isObject, isString } from '@/lib/common.ts';
 import { updateMapCacheExpiration, updateTransactionPictureCacheExpiration } from '@/lib/cache.ts';
 import { setExpenseAndIncomeAmountColor } from '@/lib/ui/common.ts';
+import { getVerifiedRegisterPassword } from '@/lib/register_verification.ts';
 
 export function useSignupPageBase() {
     const {
@@ -34,6 +35,7 @@ export function useSignupPageBase() {
 
     const defaultLocaleSettings = ref<LocaleDefaultSettings>(settingsStore.getLocaleDefaultSettingsSnapshot());
     const user = ref<User>(userStore.generateNewUserModel(getCurrentLanguageTag(), defaultLocaleSettings.value));
+    user.value.verifyPassword = getVerifiedRegisterPassword();
     const settingLanguage = ref<boolean>(false);
     const submitting = ref<boolean>(false);
 

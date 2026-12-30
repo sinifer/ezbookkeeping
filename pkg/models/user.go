@@ -180,6 +180,11 @@ type UserRegisterRequest struct {
 	TransactionCategoryCreateBatchRequest
 }
 
+// UserVerifyRegisterPasswordRequest represents all parameters of registration verification password check request
+type UserVerifyRegisterPasswordRequest struct {
+	Password string `json:"password" binding:"required,max=128"`
+}
+
 // UserResendVerifyEmailRequest represents all parameters of user resend verify email request
 type UserResendVerifyEmailRequest struct {
 	Email    string `json:"email" binding:"omitempty,max=100,validEmail"`

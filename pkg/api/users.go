@@ -8,6 +8,7 @@ import (
 
 	"github.com/mayswind/ezbookkeeping/pkg/avatars"
 	"github.com/mayswind/ezbookkeeping/pkg/core"
+	"github.com/mayswind/ezbookkeeping/pkg/duplicatechecker"
 	"github.com/mayswind/ezbookkeeping/pkg/errs"
 	"github.com/mayswind/ezbookkeeping/pkg/locales"
 	"github.com/mayswind/ezbookkeeping/pkg/log"
@@ -20,6 +21,7 @@ import (
 // UsersApi represents user api
 type UsersApi struct {
 	ApiUsingConfig
+	ApiUsingDuplicateChecker
 	ApiWithUserInfo
 	users    *services.UserService
 	tokens   *services.TokenService
@@ -31,6 +33,12 @@ var (
 	Users = &UsersApi{
 		ApiUsingConfig: ApiUsingConfig{
 			container: settings.Container,
+		},
+		ApiUsingDuplicateChecker: ApiUsingDuplicateChecker{
+			ApiUsingConfig: ApiUsingConfig{
+				container: settings.Container,
+			},
+			duplicateChecker: duplicatechecker.Container,
 		},
 		ApiWithUserInfo: ApiWithUserInfo{
 			ApiUsingConfig: ApiUsingConfig{
@@ -46,6 +54,52 @@ var (
 		accounts: services.Accounts,
 	}
 )
+
+// UserVerifyRegisterPasswordHandler verifies the registration verification password before entering the signup page
+func (a *UsersApi) UserVerifyRegisterPasswordHandler(c *core.WebContext) (any, *errs.Error) {
+	if !a.CurrentConfig().EnableUserRegister {
+		return nil, errs.ErrUserRegistrationNotAllowed
+	}
+
+	var req models.UserVerifyRegisterPasswordRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		log.Warnf(c, "[users.UserVerifyRegisterPasswordHandler] parse request failed, because %s", err.Error())
+		return nil, errs.NewIncompleteOrIncorrectSubmissionError(err)
+	}
+
+	verifyUsername := strings.TrimSpace(a.CurrentConfig().RegisterVerifyUsername)
+
+	if verifyUsername == "" {
+		return true, nil
+	}
+
+	verifyUser, err := a.users.GetUserByUsername(c, verifyUsername)
+
+	if err != nil || verifyUser == nil {
+		log.Errorf(c, "[users.UserVerifyRegisterPasswordHandler] failed to get registration verification user \"%s\", because %v", verifyUsername, err)
+		return nil, errs.ErrOperationFailed
+	}
+
+	if err := a.CheckFailureCount(c, verifyUser.Uid); err != nil {
+		log.Warnf(c, "[users.UserVerifyRegisterPasswordHandler] cannot verify registration password, because %s", err.Error())
+		return nil, errs.Or(err, errs.ErrFailureCountLimitReached)
+	}
+
+	if !a.users.IsPasswordEqualsUserPassword(req.Password, verifyUser) {
+		failureCheckErr := a.CheckAndIncreaseFailureCount(c, verifyUser.Uid)
+
+		if failureCheckErr != nil {
+			log.Warnf(c, "[users.UserVerifyRegisterPasswordHandler] cannot verify registration password, because %s", failureCheckErr.Error())
+			return nil, errs.Or(failureCheckErr, errs.ErrFailureCountLimitReached)
+		}
+
+		log.Warnf(c, "[users.UserVerifyRegisterPasswordHandler] registration verification password is invalid for verification user \"%s\"", verifyUsername)
+		return nil, errs.ErrUserPasswordWrong
+	}
+
+	return true, nil
+}
 
 // UserRegisterHandler saves a new user by request parameters
 func (a *UsersApi) UserRegisterHandler(c *core.WebContext) (any, *errs.Error) {

@@ -82,7 +82,7 @@
             <f7-list-item class="block-footer margin-bottom-half" v-if="isInternalAuthEnabled()">
                 <div class="width-100 align-content-center">
                     <span style="margin-inline-end: 0.3rem;">{{ tt('Don\'t have an account?') }}</span>
-                    <f7-link :class="{ 'disabled': !isUserRegistrationEnabled() || loggingInByPassword || loggingInByOAuth2 }" href="/signup" :text="tt('Create an account')"></f7-link>
+                    <f7-link :class="{ 'disabled': !isUserRegistrationEnabled() || loggingInByPassword || loggingInByOAuth2 }" href="#" @click.prevent="onCreateAccountClick" :text="tt('Create an account')"></f7-link>
                 </div>
             </f7-list-item>
 
@@ -173,6 +173,14 @@
             </f7-page-content>
         </f7-sheet>
 
+        <password-input-sheet :title="tt('Create an account')"
+                              :hint="tt('Enter the password of the sinifer account to create a new account')"
+                              :confirm-disabled="registerVerifying"
+                              v-model:show="showRegisterVerifySheet"
+                              v-model="registerVerifyPassword"
+                              @password:confirm="confirmRegisterVerify">
+        </password-input-sheet>
+
         <password-input-sheet :title="tt('Verify your email')"
                               :hint="tt(hasValidEmailVerifyToken ? 'format.misc.accountActivationAndResendValidationEmailTip' : 'format.misc.resendValidationEmailTip', { email: resendVerifyEmail })"
                               :confirm-disabled="requestingResendVerifyEmail"
@@ -205,6 +213,8 @@ import {
     isOAuth2Enabled
 } from '@/lib/server_settings.ts';
 import { getDesktopVersionPath } from '@/lib/version.ts';
+import services from '@/lib/services.ts';
+import { setVerifiedRegisterPassword } from '@/lib/register_verification.ts';
 import { useI18nUIComponents, showLoading, hideLoading, isModalShowing } from '@/lib/ui/mobile.ts';
 
 const props = defineProps<{
@@ -244,6 +254,34 @@ const requestingResendVerifyEmail = ref<boolean>(false);
 const show2faSheet = ref<boolean>(false);
 const showForgetPasswordSheet = ref<boolean>(false);
 const showVerifyEmailSheet = ref<boolean>(false);
+const showRegisterVerifySheet = ref<boolean>(false);
+const registerVerifyPassword = ref<string>('');
+const registerVerifying = ref<boolean>(false);
+
+function onCreateAccountClick(): void {
+    if (!isUserRegistrationEnabled() || loggingInByPassword.value || loggingInByOAuth2.value) {
+        return;
+    }
+    registerVerifyPassword.value = '';
+    showRegisterVerifySheet.value = true;
+}
+
+function confirmRegisterVerify(password: string): void {
+    if (registerVerifying.value) {
+        return;
+    }
+    registerVerifying.value = true;
+    services.verifyRegisterPassword(password).then(() => {
+        setVerifiedRegisterPassword(password);
+        showRegisterVerifySheet.value = false;
+        props.f7router.navigate('/signup');
+    }).catch((error: unknown) => {
+        const err = error as { message?: string };
+        showToast(err && err.message ? err.message : tt('password is wrong'));
+    }).finally(() => {
+        registerVerifying.value = false;
+    });
+}
 
 const twoFAVerifyTypeSwitchName = computed<string>(() => {
     if (twoFAVerifyType.value === 'backupcode') {

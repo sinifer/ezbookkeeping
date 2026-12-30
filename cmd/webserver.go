@@ -299,6 +299,7 @@ func startWebServer(c *core.CliContext) error {
 
 		if config.EnableInternalAuth && config.EnableUserRegister {
 			apiRoute.POST("/register.json", bindApiWithTokenUpdate(api.Users.UserRegisterHandler, config))
+			apiRoute.POST("/verify_register_password.json", bindApi(api.Users.UserVerifyRegisterPasswordHandler, config))
 		}
 
 		if config.EnableUserVerifyEmail {

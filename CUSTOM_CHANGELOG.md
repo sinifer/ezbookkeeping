@@ -50,3 +50,11 @@
   - 前端 `src/models/user.ts` User/UserRegisterRequest 增加 `verifyPassword`；`src/views/base/SignupPageBase.ts` 必填校验；`src/views/desktop/SignupPage.vue` 与 `src/views/mobile/SignupPage.vue` 新增「注册验证密码」输入框；`src/locales/zh_Hans.json` / `en.json` 新增对应文案。
   - `.20` conf 备份 `/root/backup/ezbookkeeping.ini.bak-before-register-*`。
   - 测试：缺失/错误 verifyPassword → 201011 password is wrong；临时测试用户密码正确 → 注册成功（测后已删除临时用户并恢复 `register_verify_username = sinifer`）；线上 `/server_settings.js` `_[r]=1`，登录页「创建新账号」可见。
+
+
+## 2026-12-30 · 迭代 6：创建账号点击时弹窗校验 sinifer 密码
+
+- **feat(signup-gate)**：用户反馈点击「创建新账号」直接进注册页没有密码提示。登录页改为点击时先弹密码验证：
+  - 后端新增 `POST /api/verify_register_password.json`（`pkg/api/users.go` `UserVerifyRegisterPasswordHandler`，`UsersApi` 嵌入 `ApiUsingDuplicateChecker`，校验 `register_verify_username` 账号密码并带失败次数限流；`pkg/models/user.go` 新增 `UserVerifyRegisterPasswordRequest`；`cmd/webserver.go` 挂载路由，仅注册开启时可用）。
+  - 前端 `src/lib/services.ts` 新增 `verifyRegisterPassword`；新增 `src/lib/register_verification.ts` 在内存中传递已验证密码；桌面/移动 `LoginPage.vue` 点击「创建新账号」改为弹窗/底部密码输入面板，验证成功后才跳转 `/signup` 并预填注册表单 `verifyPassword`；`SignupPageBase.ts` 读取已验证密码。服务端 `register.json` 仍强制校验，防止绕过。
+  - 测试：空密码 200000；错误密码 201011 password is wrong；临时测试用户正确密码返回 true（测后已软删除并恢复 `register_verify_username = sinifer`）；构建产物包含新接口调用。

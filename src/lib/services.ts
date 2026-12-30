@@ -361,6 +361,9 @@ export default {
     register: (req: UserRegisterRequest): ApiResponsePromise<RegisterResponse> => {
         return axios.post<ApiResponse<RegisterResponse>>('register.json', req);
     },
+    verifyRegisterPassword: (password: string): ApiResponsePromise<boolean> => {
+        return axios.post<ApiResponse<boolean>>('verify_register_password.json', { password }, { noAuth: true } as ApiRequestConfig);
+    },
     verifyEmail: (token: string): ApiResponsePromise<boolean> => {
         return axios.post<ApiResponse<boolean>>('verify_email/by_token.json', {}, {
             noAuth: true,
