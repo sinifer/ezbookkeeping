@@ -100,3 +100,16 @@
 - 构建部署：56 执行 `bash deploy/ezbk-build-on-56.sh frontend`；20 执行 `bash /root/ezbk-deploy-from-56.sh frontend`，健康检查 200。
 - 验收：部署产物 `js/desktop-*.js` 中 ForgetPasswordPage 组件区间已不含 `Powered by`/`auth-powered-by`/`v-divider`（其它认证页如 ResetPassword/Unlock/OAuth 页脚未改动）。
 - **commit**：`1c444f4d`（已推送 `origin/custom`）。
+
+
+## 2026-12-31 · 迭代 12：全面清理所有页面剩余 Powered by 与底部分隔线
+
+- **fix(auth)**：全站扫描源码 `Powered by` / `auth-powered-by` / `login-page-powered-by`，清理剩余所有认证页：
+  - `src/views/desktop/UnlockPage.vue`：删除底部 `<v-divider class="mt-2 mb-3" />` 与 `.auth-powered-by`（Powered by 记账本 v版本），移除 `version` 解构。
+  - `src/views/desktop/ResetPasswordPage.vue`：删除底部分隔线与 `.auth-powered-by`，移除 `getClientDisplayVersion` 导入和 `version` 变量。
+  - `src/views/desktop/OAuth2CallbackPage.vue`：删除底部分隔线与 `.auth-powered-by`，移除 `useLoginPageBase` 的 `version` 解构。
+  - `src/views/mobile/UnlockPage.vue`：删除 `f7-block-footer` 与 `f7-toolbar` 两处 `.login-page-powered-by`（Powered by 记账本版本），移除未使用的 `openExternalUrl`、`version` 解构。
+  - 说明：`LoginPage.vue` 中保留的两处 `v-divider` 是登录方式之间的分隔（非底部分隔线）；`SignupPage.vue` 中 `v-divider` 为分类分隔。登录页、验证邮箱页、忘记密码页此前迭代已清理。
+- 构建部署：56 执行 `bash deploy/ezbk-build-on-56.sh frontend`；20 执行 `bash /root/ezbk-deploy-from-56.sh frontend`，健康检查 200。
+- 验收：部署后的 `public/js/**` 全文检索已无 `Powered by`、`auth-powered-by`、`login-page-powered-by`。
+- **commit**：`c19dcd8`（已推送 `origin/custom`）。
