@@ -84,3 +84,11 @@
   - `pkg/services/transactions.go` 所有影响账户余额的计算统一改用 `GetBalanceAmount()`：对账单/余额趋势的累计余额与总收入（`GetAllTransactionsInOneAccountWithAccountBalanceByMaxTime`、`GetAllAccountsDailyOpeningAndClosingBalance`）、新增交易 `doCreateTransaction`、修改交易 `ModifyTransaction`（含收入↔支出/转账类型切换、跨账户移动、手续费变化）、删除交易 `DeleteTransaction`；收入交易现在按实收金额入账，`账户余额 = 原余额 + (收入金额 - 手续费)`。
   - `pkg/cli/user_data.go` 校验账户余额、`pkg/mcp/add_transaction_tool_handler.go` 预览余额同步改用 `GetBalanceAmount()`。
   - 部署后在 `.20` 备份 SQLite 并执行一次性余额校正 SQL：对每个账户扣减未删除收入交易的 `fee_amount` 合计（历史余额此前按毛收入入账）；校正后账户余额与对账单期末余额一致。测试新增/修改/删除带手续费交易余额变化正确。
+
+
+## 2026-12-31 · 迭代 10：登录页创建账号验证弹框文案调整
+
+- **style(login)**：`src/locales/zh_Hans.json` 中 `Enter the password of the sinifer account to create a new account` 的中文译文由「请输入 sinifer 账号的密码以创建新账号」改为「请输入登录密码，验证通过后才能注册新账号。」（key 不变，桌面端登录页弹窗、移动端提示与注册页占位共用；后端校验逻辑不变）。
+- 构建部署：56 执行 `bash deploy/ezbk-build-on-56.sh frontend`；20 执行 `bash /root/ezbk-deploy-from-56.sh frontend`，健康检查 200。
+- 验收：线上 `https://jz.imsg.nl/js/zh_Hans-DlLrrk0l.js` 包含新文案且旧文案已消失。
+- **commit**：`1eb9d349`（已推送 `origin/custom`）。
