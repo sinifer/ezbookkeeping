@@ -3062,7 +3062,7 @@
     "Invalid date range": "无效的日期范围",
     "Click to close": "点击关闭",
     "Registration Verification Password": "注册验证密码",
-    "Enter the password of the sinifer account to create a new account": "请输入 sinifer 账号的密码以创建新账号",
+    "Enter the password of the sinifer account to create a new account": "请输入登录密码，验证通过后才能注册新账号。",
     "Registration verification password cannot be blank": "请输入注册验证密码",
     "Fee": "手续费",
     "Net Amount": "实收金额",
