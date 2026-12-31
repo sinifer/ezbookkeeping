@@ -92,3 +92,11 @@
 - 构建部署：56 执行 `bash deploy/ezbk-build-on-56.sh frontend`；20 执行 `bash /root/ezbk-deploy-from-56.sh frontend`，健康检查 200。
 - 验收：线上 `https://jz.imsg.nl/js/zh_Hans-DlLrrk0l.js` 包含新文案且旧文案已消失。
 - **commit**：`1eb9d349`（已推送 `origin/custom`）。
+
+
+## 2026-12-31 · 迭代 11：忘记密码页删除底部分隔线与版本信息
+
+- **fix(forget-password)**：桌面端 `src/views/desktop/ForgetPasswordPage.vue` 删除底部 `<v-divider class="mt-2 mb-3" />` 与 `.auth-powered-by`（Powered by 记账本 v版本）块，并移除未再使用的 `getClientDisplayVersion` 导入与 `version` 变量；保留语言切换按钮与返回登录链接。移动端无独立忘记密码页，沿用该页面。
+- 构建部署：56 执行 `bash deploy/ezbk-build-on-56.sh frontend`；20 执行 `bash /root/ezbk-deploy-from-56.sh frontend`，健康检查 200。
+- 验收：部署产物 `js/desktop-*.js` 中 ForgetPasswordPage 组件区间已不含 `Powered by`/`auth-powered-by`/`v-divider`（其它认证页如 ResetPassword/Unlock/OAuth 页脚未改动）。
+- **commit**：`1c444f4d`（已推送 `origin/custom`）。
